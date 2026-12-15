@@ -1,0 +1,7 @@
+# Poincare sphere M(-2;1/2,2/3,4/5)
+# open book: page S_1,1, word: a0 b1 a0 b1 a0 b1 a0 b1 a0 b1, binding slopes [(1, 0)]
+# Regina 7.4: T = Triangulation3.fromSnapPea(open('E8.tri').read()); T.simplify()
+open_book_isosig fvPQcdecedekrsnrs
+target SFS [S2: (2,1) (3,2) (5,-6)]
+target_isosig hLALAkcbbeffggqqnnmxkk
+common_isosig fvPQcdecedekrsnrs

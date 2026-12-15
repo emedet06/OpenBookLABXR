@@ -1,0 +1,2422 @@
+{
+ "software": {
+  "snappy": "3.3.2",
+  "regina": "7.4",
+  "python": "3.13.18"
+ },
+ "slopes": {
+  "1": [
+   [
+    1,
+    0
+   ]
+  ],
+  "2": [
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    2
+   ]
+  ],
+  "3": [
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    0
+   ]
+  ]
+ },
+ "slope_certificates": [
+  "k=1: (a0 b1)^6 = boundary twist -> Euler -1 circle bundle over T^2 (Borromean (0,0,\u00b11))",
+  "k=2: chain (a0 b1 a1)^4 = d1 d2 -> Euler -2 bundle (Borromean (0,0,\u00b12))",
+  "k=3: star (a0 a1 a2 b1)^3 = d1 d2 d3 -> Euler -3 bundle (Borromean (0,0,\u00b13))"
+ ],
+ "examples": [
+  {
+   "name": "M(-2;2/3,2/3,2/3,2/3) = -M(-2;1/3^4)",
+   "k": 2,
+   "word": "a0 a0 a1 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+   "slopes": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "H1": "2 Z_3 + Z_6",
+   "twister_isosig": "kLLPwzQkaceedgiihjjjkxkjxkknan",
+   "target": "SFS [S2: (3,1) (3,1) (3,1) (3,-5)]",
+   "target_isosig": "kLLPwzQkaceedgiihjjjkxkjxkknan",
+   "common_isosig": "kLLPwzQkaceedgiihjjjkxkjxkknan",
+   "lattice_rank": 9,
+   "gram": [
+    [
+     -2,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     -2,
+     0,
+     0,
+     -1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     -2,
+     -1,
+     0,
+     0,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     0,
+     0,
+     -1,
+     -2,
+     0,
+     0,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0,
+     0,
+     -2,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     -1,
+     0,
+     0,
+     0,
+     0,
+     -2,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     -1,
+     -1,
+     1,
+     1,
+     -2,
+     -1,
+     -1
+    ],
+    [
+     0,
+     0,
+     -1,
+     -1,
+     1,
+     1,
+     -1,
+     -2,
+     -1
+    ],
+    [
+     0,
+     0,
+     -1,
+     -1,
+     1,
+     1,
+     -1,
+     -1,
+     -2
+    ]
+   ],
+   "inertia": [
+    1,
+    8,
+    0
+   ],
+   "smith": [
+    3,
+    3,
+    6
+   ],
+   "orientation_vs_target": "reversed",
+   "plumbing_of_target": [
+    [
+     -2,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     -3,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -3,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     -3,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     -3
+    ]
+   ]
+  },
+  {
+   "name": "M(-2;1/2,2/3,2/3,2/3) = -M(-2;1/2,1/3^3)",
+   "k": 2,
+   "word": "a0 a0 a1 a1 b1 b1 a0 a1 b1 b1 b1",
+   "slopes": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "H1": "Z_3 + Z_9",
+   "twister_isosig": "jLLALQPaceeghfhiijkuxannkxn",
+   "target": "SFS [S2: (2,1) (3,1) (3,1) (3,-5)]",
+   "target_isosig": "jLLALQPaceeghfhiijkuxannkxn",
+   "common_isosig": "jLLALQPaceeghfhiijkuxannkxn",
+   "lattice_rank": 8,
+   "gram": [
+    [
+     -2,
+     0,
+     0,
+     0,
+     -1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     -2,
+     0,
+     -1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     -2,
+     0,
+     0,
+     -1,
+     -1,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0,
+     -2,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     -1,
+     0,
+     0,
+     0,
+     -2,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     -1,
+     1,
+     1,
+     -2,
+     -1,
+     -1
+    ],
+    [
+     0,
+     0,
+     -1,
+     1,
+     1,
+     -1,
+     -2,
+     -1
+    ],
+    [
+     0,
+     0,
+     -1,
+     1,
+     1,
+     -1,
+     -1,
+     -2
+    ]
+   ],
+   "inertia": [
+    1,
+    7,
+    0
+   ],
+   "smith": [
+    3,
+    9
+   ],
+   "orientation_vs_target": "reversed",
+   "plumbing_of_target": [
+    [
+     -2,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     -2,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -3,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     -3,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     -3
+    ]
+   ]
+  },
+  {
+   "name": "Poincare sphere Sigma(2,3,5) = M(-2;1/2,2/3,4/5)",
+   "k": 1,
+   "word": "a0 b1 a0 b1 a0 b1 a0 b1 a0 b1",
+   "slopes": [
+    [
+     1,
+     0
+    ]
+   ],
+   "H1": "0",
+   "twister_isosig": "fvPQcdecedekrsnrs",
+   "target": "SFS [S2: (2,1) (3,2) (5,-6)]",
+   "target_isosig": "hLALAkcbbeffggqqnnmxkk",
+   "common_isosig": "fvPQcdecedekrsnrs",
+   "lattice_rank": 8,
+   "gram": [
+    [
+     -2,
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     -2,
+     0,
+     -1,
+     0,
+     -1,
+     0,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -2,
+     1,
+     -1,
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1,
+     -2,
+     0,
+     -1,
+     0,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -1,
+     0,
+     -2,
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -2,
+     0,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -1,
+     0,
+     -1,
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -2
+    ]
+   ],
+   "inertia": [
+    0,
+    8,
+    0
+   ],
+   "smith": [],
+   "orientation_vs_target": "both",
+   "plumbing_of_target": [
+    [
+     -2,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     -2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -2,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     -2,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     -2,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     -2,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     -2,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     -2
+    ]
+   ]
+  },
+  {
+   "name": "E6 link M(-2;1/2,2/3,2/3)",
+   "k": 1,
+   "word": "a0 b1 a0 b1 a0 b1 a0 b1",
+   "slopes": [
+    [
+     1,
+     0
+    ]
+   ],
+   "H1": "Z_3",
+   "twister_isosig": "eLPkbcdddhrrnk",
+   "target": "SFS [S2: (2,1) (3,2) (3,-4)]",
+   "target_isosig": "fLLQcaceeednkuxkn",
+   "common_isosig": "eLPkbcdddhrrnk",
+   "lattice_rank": 6,
+   "gram": [
+    [
+     -2,
+     1,
+     -1,
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     -2,
+     0,
+     -1,
+     0,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -2,
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1,
+     -2,
+     0,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -1,
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -1,
+     1,
+     -1,
+     1,
+     -2
+    ]
+   ],
+   "inertia": [
+    0,
+    6,
+    0
+   ],
+   "smith": [
+    3
+   ],
+   "orientation_vs_target": "same",
+   "plumbing_of_target": [
+    [
+     -2,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     -2,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     -2,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     -2,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     -2,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     -2
+    ]
+   ]
+  }
+ ],
+ "searches": [
+  {
+   "target": "M(-3;2/3,2/3,2/3,2/3)",
+   "family": "positive words in a0..a_{k-1}, b1 on S_{1,k} (Labruere-Paris curves), necklaces (up to cyclic rotation)",
+   "bounds": {
+    "2": 12,
+    "3": 10
+   },
+   "words_enumerated": 195305,
+   "H1_matches": 2764,
+   "TV_matches": 0,
+   "found": []
+  },
+  {
+   "target": "M(-3;1/2,2/3,2/3,2/3)",
+   "family": "positive words in a0..a_{k-1}, b1 on S_{1,k} (Labruere-Paris curves), necklaces (up to cyclic rotation)",
+   "bounds": {
+    "2": 12,
+    "3": 10
+   },
+   "words_enumerated": 195305,
+   "H1_matches": 54,
+   "TV_matches": 54,
+   "found": [
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a0 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a1 a0 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a1 a0 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a0 a1 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a0 a1 b1 b1 b1 a1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a0 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a0 b1 b1 b1 a1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a1 a0 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 a1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 b1 b1 a1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 a1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 b1 b1 a1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a1 a0 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a0 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a1 a0 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a1 a0 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a0 a1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a1 a0 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 b1 b1 b1 a1 a0 b1 b1 b1 a1 a1",
+     "certified": false,
+     "orient": "neither",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    }
+   ]
+  },
+  {
+   "target": "M(-3;1/2,1/2,1/2,1/2)",
+   "family": "positive words in a0..a_{k-1}, b1 on S_{1,k} (Labruere-Paris curves), necklaces (up to cyclic rotation)",
+   "bounds": {
+    "2": 12,
+    "3": 10
+   },
+   "words_enumerated": 195305,
+   "H1_matches": 3801,
+   "TV_matches": 0,
+   "found": []
+  },
+  {
+   "target": "M(-2;1/3,1/3,1/3,1/3)",
+   "family": "positive words in a0..a_{k-1}, b1 on S_{1,k} (Labruere-Paris curves), necklaces (up to cyclic rotation)",
+   "bounds": {
+    "2": 12,
+    "3": 10
+   },
+   "words_enumerated": 195305,
+   "H1_matches": 218,
+   "TV_matches": 21,
+   "found": [
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 b1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 b1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      8,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    }
+   ]
+  },
+  {
+   "target": "M(-2;1/2,1/3,1/3,1/3)",
+   "family": "positive words in a0..a_{k-1}, b1 on S_{1,k} (Labruere-Paris curves), necklaces (up to cyclic rotation)",
+   "bounds": {
+    "2": 12,
+    "3": 10
+   },
+   "words_enumerated": 195305,
+   "H1_matches": 54,
+   "TV_matches": 54,
+   "found": [
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a0 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 a1 b1 b1 b1 a1 a0 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 a1 b1 b1 b1 a1 a1 a0 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a0 a1 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a0 a1 b1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a0 b1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 a1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 a1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 a1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a0 b1 b1 b1 a1 a1 a0 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a0 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 a1 b1 b1 b1 a1 a0 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a0 a1 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a0 b1 b1 b1 a1 a1 a0 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a0 a1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 a0 b1 b1 b1 a1 a0 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 b1 b1 b1 a0 a1 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 a1 b1 b1 b1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a0 a1 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a1 a0 b1 b1 b1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 a1 b1 b1 b1 a1 a1 a0 b1 b1 b1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    },
+    {
+     "k": 2,
+     "word": "a0 b1 b1 b1 a1 a0 b1 b1 b1 a1 a1",
+     "certified": true,
+     "orient": "reversed",
+     "inertia": [
+      1,
+      7,
+      0
+     ],
+     "etnyre": "indefinite_or_degenerate",
+     "d_consistent": null
+    }
+   ]
+  }
+ ]
+}

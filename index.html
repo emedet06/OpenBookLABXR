@@ -4,427 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Book Lab</title>
-<meta name="claude:search" content="An interactive calculator for open book decompositions of Seifert fibered 3-manifolds over the sphere. Enter Seifert invariants to get the plumbing graph, first homology, Heegaard Floer d-invariants, Stein structures with their d3 invariants, planarity obstructions and a drawn planar page where you can sketch an arc and watch the monodromy act on it. A datasheet-style research tool in Turkish for contact topology.">
+<meta name="claude:search" content="Open Book Lab: a bilingual (Turkish and English) site on open book decompositions of 3-manifolds. Two entrances: a walkable 3D and WebXR course on open books of the 3-sphere, monodromy, stabilization and Legendrian surgery, and a research laboratory for Seifert fibered manifolds with plumbings, d-invariants, Stein structures, support genus, braids and FDTC, and a validation collection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9ecf8);--mute:light-dark(#4a5068,#a3abc8);--cob:#1240e0;--pale:light-dark(#eef2ff,#121a36);--line:light-dark(#c9d3f5,#26315a);--acc:light-dark(#d81e4a,#ff5c7f);--ok:light-dark(#0a7a4f,#3fd39a);--curve:light-dark(#1240e0,#7d9bff)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f3,#0e1713);--ink:light-dark(#14211b,#e6eee8);--mute:light-dark(#4f5e56,#a5b6ac);--brand:#1d5a44;--pale:light-dark(#f2efe5,#15211b);--line:light-dark(#d5d8c9,#2b3d33);--acc:light-dark(#b0381f,#ff8a6b);--curve:light-dark(#1d5a44,#86d3b0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
 a{color:var(--curve)}
-button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <style>
-.strip{background:var(--cob);color:#fff;padding:18px 0 16px}
-.strip h1{font-size:clamp(32px,4.4vw,48px);font-weight:700;letter-spacing:-.01em}
-.strip p{margin:6px 0 0;max-width:70ch;color:#dfe6ff}
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.hnav a,.hnav button{color:#fff;background:transparent;border:1px solid #c9d6ff;border-radius:4px;min-height:44px;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center}
-.hnav a{background:#fff;color:#1240e0;font-weight:600;border-color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(28px,6vw,72px) 0 clamp(24px,4vw,40px)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;justify-content:space-between;align-items:center;padding-top:16px;gap:12px}
+.mark{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:600;color:var(--brand)}
+@media(prefers-color-scheme:dark){.mark{color:var(--curve)}}
+.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.015em;color:var(--brand)}
+@media(prefers-color-scheme:dark){.hero h1{color:var(--curve)}}
+.lead{font-size:clamp(18px,2vw,21px);max-width:44ch;margin:18px 0 0}
+.fig{width:100%;height:auto;display:block}
 </style>
-<header class="strip"><div class="wrap">
-<div class="hrow"><h1>Open Book Lab</h1><nav class="hnav"><a id="toxr" href="xr.html" data-i18n="toXR">3B / XR: öğren ve dene →</a><button id="lang" type="button">English</button></nav></div>
-<p data-i18n-html="tagline">Seifert M(e₀; r₁,…,r<sub>k</sub>) → plumbing → open book. d ve d₃ invariantları, Stein yapılar, düzlemsellik engelleri ve sayfa üzerinde monodromi deneyi. Hesap çekirdeği, prototip v0.</p>
-</div></header>
+<header class="wrap">
+ <div class="bar"><span class="mark">Open Book Lab</span><button id="lang" type="button">English</button></div>
+ <div class="hero">
+  <div><h1 data-i="h1">Sayfalar, binding ve monodromi</h1><p class="lead" data-i="lead">Açık kitap ayrışımları için üç bölümlü bir çalışma ortamı: Keşfet, Hesapla, Doğrula. Önce topolojik nesne, sonra taşıdığı kontakt yapı.</p></div>
+  <svg class="fig" viewBox="0 0 420 300" role="img" aria-labelledby="figT"><title id="figT">Bir sayfa: üç delikli disk, bir yay ve monodromi altındaki görüntüsü</title>
+   <circle cx="210" cy="150" r="138" fill="var(--pale)" stroke="var(--ink)" stroke-width="2"/>
+   <g fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"><circle cx="150" cy="150" r="13"/><circle cx="210" cy="150" r="13"/><circle cx="270" cy="150" r="13"/></g>
+   <g fill="none" stroke="var(--curve)" stroke-width="1.6"><rect x="128" y="128" width="44" height="44" rx="14"/><rect x="188" y="128" width="44" height="44" rx="14"/><rect x="248" y="128" width="44" height="44" rx="14"/><rect x="116" y="114" width="188" height="72" rx="22" stroke-dasharray="6 5"/></g>
+   <path d="M150 287 L150 163" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>
+   <path d="M150 287 C150 230 158 205 190 200 C250 192 312 196 312 150 C312 104 250 104 210 104 C160 104 112 108 112 150 C112 186 150 190 150 163" fill="none" stroke="var(--acc)" stroke-width="2.4"/>
+   <text x="160" y="270" font-size="15" fill="var(--ink)" font-family="Inter,sans-serif">α</text><text x="276" y="226" font-size="15" fill="var(--acc)" font-family="Inter,sans-serif">φ(α)</text>
+  </svg>
+ </div>
+</header>
 
 <style>
-.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding-block:20px}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:16px}
-.card h2{font-size:20px;margin-bottom:10px}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
-input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
-.rs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--cob);background:var(--bg);cursor:pointer}
-button.pri{background:var(--cob);color:#fff}
-.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
-#graph{width:100%;height:170px;display:block;margin-top:12px}
-.stage{display:flex;flex-direction:column;gap:12px}
-.verdict{border-left:6px solid var(--cob);background:var(--pale);padding:12px 16px;border-radius:0 6px 6px 0}
-.verdict h2{font-size:clamp(22px,2.6vw,30px)}
-.verdict p{margin:6px 0 0;color:var(--mute)}
-.verdict.no{border-color:var(--acc)}.verdict.yes{border-color:var(--ok)}
-.canvasbox{position:relative;background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:8px}
-#page{width:100%;aspect-ratio:1.45;display:block;touch-action:none;cursor:crosshair}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:4px 6px}
-.dot{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:18px}
+@media(max-width:900px){.doors{grid-template-columns:minmax(0,1fr)}}
+.thread{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 22px;margin-bottom:clamp(28px,5vw,56px);border:1px solid var(--brand);border-radius:6px;text-decoration:none;color:var(--ink)}
+.thread .k{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.thread b{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}.thread .go{margin-left:auto;font-weight:600;color:var(--curve)}
+.door{display:flex;flex-direction:column;gap:10px;padding:26px 26px 22px;border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:6px;background:var(--pale);color:var(--ink);text-decoration:none}
+.door:hover{border-color:var(--brand)}
+.door .k{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.door h2{font-size:clamp(26px,3vw,34px)}
+.door p{margin:0;color:var(--mute)}
+.door .go{margin-top:auto;padding-top:10px;font-weight:600;color:var(--curve)}
 </style>
 <main class="wrap">
-<section class="top">
- <div class="card">
-  <h2 data-i18n="input">Girdi</h2>
-  <label for="preset" data-i18n="preset">Hazır örnek</label>
-  <select id="preset"></select>
-  <label for="e0" data-i18n="e0">e₀ (merkez tepe ağırlığı)</label>
-  <input id="e0" type="number" step="1" value="-4">
-  <label data-i18n="rsLabel">Seifert invariantları rᵢ = q/p, 0 &lt; rᵢ &lt; 1 (boş bırakılan atlanır)</label>
-  <div class="rs" id="rs"></div>
-  <div class="row"><button class="pri" id="go" data-i18n="go">Hesapla</button><button id="add" data-i18n="add">+ lif</button></div>
-  <p class="hint" data-i18n="convention">Gösterim: merkezde e₀ çerçeveli unknot, meridyenlerinde −1/rᵢ cerrahisi. Bacaklar −1/rᵢ'nin sürekli kesir açılımı.</p>
-  <svg id="graph" aria-label="Plumbing grafiği"></svg>
- </div>
- <div class="stage">
-  <div class="verdict" id="verdict"><h2>…</h2><p></p></div>
-  <div class="canvasbox">
-   <canvas id="page" aria-label="Düzlemsel open book sayfası"></canvas>
-   <div class="legend" id="legend"></div>
-   <div id="arcctl"><div class="row" style="margin:4px 6px 6px">
-    <button id="it1">φ(α)</button><button id="it2">φ²(α)</button><button id="it3">φ³(α)</button>
-    <button id="arcA" data-i18n="arcA">Dış sınırdan h₀'a</button><button id="arcB" data-i18n="arcB">h₀'dan son deliğe</button><button id="clr" data-i18n="clear">Temizle</button>
-   </div>
-   <p class="hint" style="margin:0 6px 6px" data-i18n-html="drawHint">Sayfaya sürükleyerek kendi α yayını çiz. Pozitif twistler yayı sınırda <b>sağa</b> çeker (right-veering); φᵏ ile sarılma her turda artar.</p></div>
-  </div>
- </div>
+<section class="doors" aria-label="entrances">
+ <a class="door" href="xr.html"><span class="k" data-i="k1">1 · Keşfet · 3B ve VR</span><h2 data-i="d1">Nasıl görünüyor?</h2><p data-i="p1">S³'teki klasik open book'lar, binding ve sayfalar, monodromi, kontakt düzlemleri ve uyumluluk koşulu, Hopf bantları, stabilizasyon, Legendrian cerrahi ve tightlık. 12 adımlı, içinde yürünebilen bir ders.</p><span class="go" data-i="g1">Derslere başla →</span></a>
+ <a class="door" href="lab.html"><span class="k" data-i="k2">2 · Hesapla · laboratuvar</span><h2 data-i="d2">Değişmezleri neler?</h2><p data-i="p2">Seifert manifoldları M(e₀; r₁,…,r<sub>k</sub>): plumbing, H₁, d ve d₃, Stein yapılar, support genus (ξ_can ve EO ailesi için ayrı ayrı), örgüler ve FDTC, open book → cerrahi diyagramı.</p><span class="go" data-i="g2">Laboratuvarı aç →</span></a>
+ <a class="door" href="lab.html#valCard"><span class="k" data-i="k3">3 · Doğrula · testler ve sertifikalar</span><h2 data-i="d3">Doğru olduğunu nasıl biliyorum?</h2><p data-i="p3">Tarayıcıda çalışan doğrulama koleksiyonu: lens uzayları Ozsváth–Szabó özyinelemesiyle, FDTC, tam aritmetik, yay kontrolü, iki incelemenin tekrarlanabilir örnekleri. Genus-bir sonuçları için Regina sertifikaları.</p><span class="go" data-i="g3">Testlere git →</span></a>
 </section>
+<a class="thread" href="example.html"><span class="k" data-i="tk">Bir örnek, baştan sona</span><b data-i="tb">M(−2; (2/3)⁴) üzerinde genus-bir open book: aynı nesne Keşfet, Hesapla ve Doğrula bölümlerinde</b><span class="go">→</span></a>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:20px}
-@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card h3{font-size:17px;margin:14px 0 6px}
-.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:30px;font-weight:600;line-height:1.1}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
-.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
-.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:13px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
-.tag.no{color:var(--acc);border-color:var(--acc)}.tag.yes{color:var(--ok);border-color:var(--ok)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:2px 8px;font-size:14px}
-.chip b{font-weight:600}
-.wide{grid-column:1/-1}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:500}
-td.pos{color:var(--acc);font-weight:600}
-.certs code{display:block;padding:2px 0}
-ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:28px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h3{font-size:24px;margin-bottom:8px}
+.two p{margin:0 0 10px}
+.log{padding:28px 0 48px;border-top:1px solid var(--line)}
+.log h3{font-size:24px;margin-bottom:10px}
+.log ul{margin:0;padding-left:20px}.log li{margin:6px 0;max-width:80ch}
+.refs{font-size:15px;color:var(--mute)}
 </style>
-<section class="grid">
- <div class="card"><h2 data-i18n="topo">Topoloji</h2><div id="topo"></div></div>
- <div class="card"><h2 data-i18n="sgEv">Support genus kanıtları</h2><div id="sg"></div></div>
- <div class="card"><h2 data-i18n="ob">Open book</h2><div id="ob"></div></div>
- <div class="card wide"><h2 data-i18n="steinT">Stein yapılar ve d₃</h2><p class="hint" id="steinNote"></p><div class="scroll"><table class="stack" id="stein"></table></div></div>
- <div class="card wide"><h2 data-i18n="dT">d-invariantları</h2><p class="hint" id="dNote"></p><div class="chips" id="dlist"></div></div>
- <div class="card wide certs"><h2 data-i18n="certT">Kafes gömme sertifikası</h2><p class="hint" data-i18n-html="certHint"></p><div id="cert"></div></div>
+<section class="two">
+ <div><h3 data-i="t1">Topolojik open book</h3><p data-i="q1">Bir sayfa Σ ve bir monodromi φ, binding sabit kalacak biçimde bir 3-manifold verir. Burada yalnızca manifold vardır: her kapalı 3-manifoldun bir open book'u, hatta düzlemsel sayfalı bir open book'u vardır.</p></div>
+ <div><h3 data-i="t2">Kontakt yapıyı taşıyan open book</h3><p data-i="q2">Thurston–Winkelnkemper her open book'tan bir kontakt yapı kurar; Giroux'ya göre bu yapı izotopiye kadar tektir ve open book'u pozitif stabilizasyona kadar belirler. Support genus, right-veering ve tightlık sonuçları bir kontakt yapıya aittir, manifolda değil. Laboratuvardaki her satır hangi ξ için olduğunu söyler.</p></div>
 </section>
-
-<style>
-.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 0 40px;border-top:2px solid var(--cob)}
-@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
-.notes h2{font-size:22px;margin-bottom:8px}
-.notes p,.notes li{font-size:15px}
-</style>
-<section class="notes"><div id="notesA"></div><div id="notesB"></div></section>
+<section class="log">
+ <h3 data-i="lt">Bu sürümde ne değişti</h3>
+ <ul id="log"></ul>
+ <p class="refs" data-i="refs">Kaynaklar: Stenhede, arXiv 2612.11957 (2026) · Ghiggini–Golla–Plamenevskaya, Ann. Inst. Fourier 70 (2020) · Etnyre–Ozbagci, Open books and plumbings, IMRN 2006 · Etnyre, Planar open book decompositions and contact structures, 2004 · Medetoğulları, ODTÜ doktora tezi, 2010.</p>
+</section>
 </main>
-<script src="engine.js"></script>
+
 <script>
 {
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const O = window.OBL;
-
-// ---------- dictionary ----------
 const T = {
- tr: {
-  toXR: '3B / XR: öğren ve dene →', langBtn: 'English',
-  tagline: 'Seifert M(e₀; r₁,…,r<sub>k</sub>) → plumbing → open book. d ve d₃ invariantları, Stein yapılar, düzlemsellik engelleri ve sayfa üzerinde monodromi deneyi. Hesap çekirdeği, prototip v0.',
-  input: 'Girdi', preset: 'Hazır örnek', choose: 'Seç…', e0: 'e₀ (merkez tepe ağırlığı)', rsLabel: 'Seifert invariantları rᵢ = q/p, 0 < rᵢ < 1 (boş bırakılan atlanır)',
-  go: 'Hesapla', add: '+ lif', convention: 'Gösterim: merkezde e₀ çerçeveli unknot, meridyenlerinde −1/rᵢ cerrahisi. Bacaklar −1/rᵢ\'nin sürekli kesir açılımı.',
-  arcA: 'Dış sınırdan h₀\'a', arcB: 'h₀\'dan son deliğe', clear: 'Temizle',
-  drawHint: 'Sayfaya sürükleyerek kendi α yayını çiz. Pozitif twistler yayı sınırda <b>sağa</b> çeker (right-veering); φᵏ ile sarılma her turda artar.',
-  topo: 'Topoloji', sgEv: 'Support genus kanıtları', ob: 'Open book', steinT: 'Stein yapılar ve d₃', dT: 'd-invariantları', certT: 'Kafes gömme sertifikası',
-  certHint: '−Q<sub>X</sub>\'in standart Zᴺ içine gömülmesi; vᵢ plumbing tepeleri, eⱼ diyagonal taban. Bulunamazsa, Etnyre gereği bu dolgunun sınırındaki hiçbir kontakt yapı düzlemsel olamaz.',
-  errE0: 'e₀ bir tam sayı olmalı.', errR: s => `"${s}" 0 ile 1 arasında bir kesir değil (ör. 2/3).`, errMany: 'En fazla 8 tekil lif.', errT: 'Girdi hatası',
-  P: ['e₀ = −4, (1/2)⁴: düzlemsel', 'e₀ = −4, karışık bacaklar', 'e₀ = −3, (2/3)⁴: Etnyre engeli', 'e₀ = −3, (1/2)⁴', 'e₀ = −3, 1/2, 2/3, 3/4, 1/3', 'e₀ = −2, (1/3)⁴', 'Poincaré küresi M(−2; 1/2, 2/3, 4/5)', 'Σ(2,3,7) = M(−1; 1/2, 1/3, 1/7)', 'L(5,1): tek tepe −5'],
-  reg: { le4: 'Medetoğulları (2010): Stein doldurulabilir yapılar tam sınıflandırılmış ve düzlemsel open book ile veriliyor.', m3: 'Medetoğulları tezinin tam sınıflandırma teoremi (e₀ ≤ −4) bu durumu kapsamıyor.', m2: 'Medetoğulları tezi burada düzlemsel olmayan bir open book veriyor; minimal genus kanıtlanmamış.', m1: 'Medetoğulları tezi: düzlemsel open book, bir negatif twist içerebilir; dolgunluk ince.', ge0: 'Medetoğulları tezi: düzlemsel open book; Stein sayısı için alt ve üst sınır.' },
-  vNegH: 'Negatif tanımlı değil', vNegP: e => `e(M) = ${e} ≥ 0. Bu prototip şimdilik e(M) < 0 olan, negatif tanımlı plumbing sınırı olan manifoldları hesaplıyor.`,
-  vLatH: 'sg ≥ 1: bu dolgunun sınırında düzlemsel yapı yok', vLatP: n => `Q_X diyagonal kafese gömülmüyor (Etnyre). ${n ? 'Diyagramdaki ' + n + ' Stein yapının hepsi için geçerli.' : ''} Üst sınır, yani genus-bir bir sayfa, açık soru.`,
-  vOssH: n => `sg ≥ 1: ${n} Stein yapı için`, vOssP: 'OSS kule testi: d₃(ξ) + ½ < d(Y,𝔱_ξ), yani c⁺(ξ) kulenin tabanında değil.',
-  vGmH: 'sg = 0: düzlemsel open book bulundu', vGmP: (b, c) => `Gay–Mark tipi sayfa: ${b} sınır bileşeni, ${c} pozitif twist. Kanonik (dışbükey plumbing) yapıyı taşır; diğer rotasyonlar için sayfa v0'da çizilmiyor.`,
-  vNoStH: 'Bu diyagramdan Stein yapı çıkmıyor', vNoStP: (e, emb) => `Merkez ağırlığı ${e} ≥ −1. d-invariantları yine de hesaplandı; kafes: ${emb ? 'gömülüyor' : 'belirsiz'}.`,
-  vOpenH: 'Engel yok, düzlemsel inşa da yok: açık bölge', vOpenP: (bad, reg) => `Kafes gömülüyor, OSS farkı sıfır, Gay–Mark koşulu ${bad} tepesinde bozuluyor. ${reg}`,
-  k_h1: 'H₁(M)', k_e: 'e(M)', k_n: 'tepe sayısı', k_nd: 'negatif tanımlı', k_bad: 'kötü tepe', k_legs: 'bacaklar', yes: 'evet', no: 'hayır', none: 'yok',
-  noTests: 'Negatif tanımlı olmadığı için testler çalıştırılmadı.',
-  latT: 'Etnyre kafes testi', latNone: 'gömülmüyor ⇒ sg ≥ 1', latEmb: 'gömülüyor', latUnk: 'arama sınırı aşıldı', steps: n => `${n} arama adımı`,
-  ossT: 'OSS kule testi', noStein: 'Stein yapı yok', ossBad: (a, b) => `${a}/${b} yapıda fark > 0`, ossOk: n => `${n} yapıda fark 0`,
-  gmT: 'Gay–Mark düzlemsel inşa', gmYes: 'var ⇒ sg = 0', gmNo: b => `yok: s < 0 → ${b || '—'}`,
-  obBig: b => `genus 0, ${b} sınır`, obMono: 'monodromi', obMonoV: n => `${n} ayrık eğri boyunca pozitif çoklu-twist`, obChk: 'kafes kontrolü', obChkOk: '✓ b₂ ve değişmez çarpanlar Q_X ile aynı', obChkBad: '✗ uyuşmuyor',
-  curvesT: 'Eğriler (çevrelenen delikler)', fdtcT: 'FDTC', outer: 'dış sınır', rv: 'Tüm twistler pozitif olduğundan monodromi right-veering.',
-  noPage: b => `Bu girdi için v0'ın çizebildiği düzlemsel sayfa yok${b ? ' (s < 0: ' + b + ')' : ''}.`, nextMod: 'Bir sonraki modül: Stenhede tipi genus-bir sayfalar ve open book → cerrahi yönü.',
-  stNote: (n, m) => `${n} yapı (rotasyon seçimleri çarpımı ∏(|w|−1)).${m ? ' İlk ' + m + ' satır gösteriliyor.' : ''} d₃ Gompf normunda: d₃(S³, ξ_std) = −1/2.`,
-  stHead: ['#', 'rot: merkez | bacaklar', 'c²', 'd₃(ξ)', 'd(Y,𝔱_ξ)', 'OSS farkı'],
-  stWeight: 'Bir tepe ağırlığı −1 veya daha büyük: standart S³ içinde tb = w+1 olan Legendrian unknot yok, bu diyagramdan Legendrian cerrahi ile Stein yapı çıkmaz.',
-  dNote: (a, b) => `${a} spinᶜ yapı, ${b} farklı değer. M, X'in sınırı olarak yönlendirilmiş.`, dMany: n => `${n} spinᶜ yapı: tam liste için çok fazla; yalnızca Stein yapıların sınıfları hesaplandı.`, dNeg: 'Negatif tanımlı değil.',
-  certYes: n => `Gömme bulundu, N = ${n}:`, certNo: '<span class="tag no">Gömme yok</span> Arama tüm adayları tüketti. Bu dolgunun sınırındaki kontakt yapıların hiçbiri düzlemsel değil.', certNA: 'Uygulanmadı ya da arama sınırı aşıldı.',
-  lgCurves: 'pozitif Dehn twist eğrileri',
-  cvNone1: 'Stein dolgu X: plumbing grafı', cvNone2: 'Kırmızı tepede s = −e − deg < 0: Gay–Mark düzlemsel sayfası kurulamıyor.', cvNeg: 'Negatif tanımlı değil: bu prototip yalnızca e(M) < 0 durumunu hesaplıyor.',
-  cvLatNo: 'Q_X ↪ −I^N gömmesi yok  ⇒  sg ≥ 1 (Etnyre)', cvLatYes: 'Q_X diyagonal kafese gömülüyor: Etnyre engeli yok', cvLatUnk: 'Kafes araması sınırda kaldı', cvOuter: 'dış sınır',
-  notesA: `<h2>Ne hesaplanıyor, hangi teoremle</h2><ul class="tight">
-   <li><b>Plumbing:</b> −1/rᵢ = [a₁,…,a<sub>m</sub>], aⱼ ≤ −2. Q<sub>X</sub> negatif tanımlı ⇔ e(M) = e₀ + Σrᵢ &lt; 0.</li>
-   <li><b>d(Y,𝔱) = max (K² + n)/4</b>, K karakteristik ve 𝔱 sınıfında. Negatif tanımlı yıldız grafları neredeyse rasyonel olduğundan formül geçerli (Ozsváth–Szabó, Némethi). En iyi K, Fincke–Pohst kafes araması ile tam bulunur.</li>
-   <li><b>Stein yapılar:</b> her tepe tb = w+1 Legendrian unknot, rot ∈ {w+2, w+4, …, −w−2}. Farklı rotasyon vektörleri izotopik değildir (Lisca–Matić). d₃ = (c² − 3σ − 2χ)/4 = (c² + n − 2)/4.</li>
-   <li><b>Etnyre engeli:</b> düzlemsel ξ'nin her simplektik dolgusunun kesişim formu diyagonal −I<sup>N</sup> içine gömülür. Gömme yoksa sg ≥ 1.</li>
-   <li><b>OSS kule testi:</b> düzlemsel ise c⁺(ξ) her Uᵈ'nin görüntüsündedir, dolayısıyla kulenin tabanındadır. Buradan d₃(ξ) + ½ = d(Y,𝔱<sub>ξ</sub>) çıkar; fark &gt; 0 ise sg ≥ 1. Bu hesaplanabilir biçim benim türetimim; L-uzaylarında test her zaman sıfır verir, yani yalnızca L-uzayı olmayanlarda işe yarar.</li>
-   <li><b>Düzlemsel open book:</b> her v için s<sub>v</sub> = −e<sub>v</sub> − deg v ≥ 0 ise Gay–Mark tipi sayfa: delikler serbest sınırlar, eğriler serbest sınır ve boyunlar, monodromi ayrık eğriler boyunca pozitif çoklu-twist. Kontrol: Lefschetz kafesinin değişmez çarpanları Q<sub>X</sub> ile karşılaştırılır. Bu kurulumu literatürden yeniden türettim; makaleyle karşılaştırılmalı.</li>
-   <li><b>FDTC:</b> ayrık eğriler boyunca çoklu-twist için bir sınır bileşenindeki FDTC, o bileşene paralel eğri sayısıdır.</li></ul>`,
-  notesB: `<h2>Kaynaklar ve sonraki modüller</h2><ul class="tight">
-   <li>E. Stenhede, <a href="https://arxiv.org/abs/2612.11957">genus-one open books on Seifert fibered contact manifolds</a>, arXiv 2612.11957 ve <a href="https://ericstenhede-cloud.github.io/math/Manuscripts/From%20the%20bundle%20of%20cooriented%20lines%20to%20unexpected%20genus-one%20open%20books%20on%20Seifert%20fibered%20contact%20manifolds/">etkileşimli galerisi</a>.</li>
-   <li>E. Stenhede, <a href="https://arxiv.org/abs/2604.08010">An algorithm to Legendrian realize a curve on a ribbon surface</a>: open book → kontakt cerrahi diyagramı yönü.</li>
-   <li>E. Medetoğulları, <a href="http://etd.lib.metu.edu.tr/upload/12612605/index.pdf">4 tekil lifli Seifert manifoldlarında tight kontakt yapılar</a>, ODTÜ doktora tezi, 2010.</li>
-   <li>J. Etnyre, <a href="https://arxiv.org/abs/math/0404267">Planar open book decompositions and contact structures</a>.</li></ul>
-   <p><b>3B / XR sahnesi:</b> S³'teki klasik open book'lar, monodromi, stabilizasyon, Legendrian cerrahi ve tightlık üzerine 11 derslik yürünebilir bir kurs; laboratuvar sekmesinde Seifert ve torus tabanlı kuleler.</p><p><b>Sırada:</b> open book → cerrahi yönü; çoklu-twist olmayan monodromiler için örgüler ve Dynnikov koordinatlarıyla FDTC ve right-veering; e₀ = −2, −3 için genus-bir sayfa arayışı.</p>`
- },
- en: {
-  toXR: '3D / XR: learn and explore →', langBtn: 'Türkçe',
-  tagline: 'Seifert M(e₀; r₁,…,r<sub>k</sub>) → plumbing → open book. d and d₃ invariants, Stein structures, planarity obstructions and a monodromy experiment on the page. Computation core, prototype v0.',
-  input: 'Input', preset: 'Example', choose: 'Choose…', e0: 'e₀ (central vertex weight)', rsLabel: 'Seifert invariants rᵢ = q/p, 0 < rᵢ < 1 (blank fields are skipped)',
-  go: 'Compute', add: '+ fiber', convention: 'Convention: central unknot framed e₀, with −1/rᵢ surgeries on its meridians. Legs are the continued fraction expansion of −1/rᵢ.',
-  arcA: 'Outer boundary to h₀', arcB: 'h₀ to last hole', clear: 'Clear',
-  drawHint: 'Drag on the page to draw your own arc α. Positive twists pull the arc to the <b>right</b> at the boundary (right-veering); the winding grows with each power φᵏ.',
-  topo: 'Topology', sgEv: 'Support genus evidence', ob: 'Open book', steinT: 'Stein structures and d₃', dT: 'd-invariants', certT: 'Lattice embedding certificate',
-  certHint: 'An embedding of −Q<sub>X</sub> into the standard lattice Zᴺ; vᵢ are plumbing vertices, eⱼ the diagonal basis. If none exists, by Etnyre no contact structure on the boundary of this filling is planar.',
-  errE0: 'e₀ must be an integer.', errR: s => `"${s}" is not a fraction between 0 and 1 (e.g. 2/3).`, errMany: 'At most 8 singular fibers.', errT: 'Input error',
-  P: ['e₀ = −4, (1/2)⁴: planar', 'e₀ = −4, mixed legs', 'e₀ = −3, (2/3)⁴: Etnyre obstruction', 'e₀ = −3, (1/2)⁴', 'e₀ = −3, 1/2, 2/3, 3/4, 1/3', 'e₀ = −2, (1/3)⁴', 'Poincaré sphere M(−2; 1/2, 2/3, 4/5)', 'Σ(2,3,7) = M(−1; 1/2, 1/3, 1/7)', 'L(5,1): single vertex −5'],
-  reg: { le4: 'Medetoğulları (2010): Stein fillable structures are fully classified and given by planar open books.', m3: 'The full classification theorem of Medetoğulları\'s thesis (e₀ ≤ −4) does not cover this case.', m2: 'Medetoğulları\'s thesis gives a non-planar open book here; its minimal genus is not proved.', m1: 'Medetoğulları\'s thesis: planar open book, possibly with one negative twist; fillability is delicate.', ge0: 'Medetoğulları\'s thesis: planar open book; lower and upper bounds on the number of Stein structures.' },
-  vNegH: 'Not negative definite', vNegP: e => `e(M) = ${e} ≥ 0. For now this prototype handles manifolds with e(M) < 0, which bound a negative definite plumbing.`,
-  vLatH: 'sg ≥ 1: no planar structure on the boundary of this filling', vLatP: n => `Q_X does not embed in a diagonal lattice (Etnyre). ${n ? 'This holds for all ' + n + ' Stein structures of the diagram.' : ''} The upper bound, a genus-one page, is open.`,
-  vOssH: n => `sg ≥ 1 for ${n} Stein structures`, vOssP: 'OSS tower test: d₃(ξ) + ½ < d(Y,𝔱_ξ), so c⁺(ξ) is not at the bottom of the tower.',
-  vGmH: 'sg = 0: planar open book found', vGmP: (b, c) => `Gay–Mark type page: ${b} boundary components, ${c} positive twists. It supports the canonical (convex plumbing) structure; pages for other rotation vectors are not drawn in v0.`,
-  vNoStH: 'This diagram gives no Stein structure', vNoStP: (e, emb) => `Central weight ${e} ≥ −1. The d-invariants are still computed; lattice: ${emb ? 'embeds' : 'undecided'}.`,
-  vOpenH: 'No obstruction and no planar construction: open region', vOpenP: (bad, reg) => `The lattice embeds, the OSS gap is zero, and the Gay–Mark condition fails at ${bad}. ${reg}`,
-  k_h1: 'H₁(M)', k_e: 'e(M)', k_n: 'vertices', k_nd: 'negative definite', k_bad: 'bad vertex', k_legs: 'legs', yes: 'yes', no: 'no', none: 'none',
-  noTests: 'Tests were not run because the form is not negative definite.',
-  latT: 'Etnyre lattice test', latNone: 'no embedding ⇒ sg ≥ 1', latEmb: 'embeds', latUnk: 'search limit reached', steps: n => `${n} search steps`,
-  ossT: 'OSS tower test', noStein: 'no Stein structure', ossBad: (a, b) => `gap > 0 for ${a}/${b} structures`, ossOk: n => `gap 0 for ${n} structures`,
-  gmT: 'Gay–Mark planar construction', gmYes: 'exists ⇒ sg = 0', gmNo: b => `none: s < 0 → ${b || '—'}`,
-  obBig: b => `genus 0, ${b} boundary`, obMono: 'monodromy', obMonoV: n => `positive multitwist along ${n} disjoint curves`, obChk: 'lattice check', obChkOk: '✓ b₂ and invariant factors agree with Q_X', obChkBad: '✗ mismatch',
-  curvesT: 'Curves (holes enclosed)', fdtcT: 'FDTC', outer: 'outer boundary', rv: 'All twists are positive, so the monodromy is right-veering.',
-  noPage: b => `v0 cannot draw a planar page for this input${b ? ' (s < 0: ' + b + ')' : ''}.`, nextMod: 'Next module: Stenhede-type genus-one pages and the open book → surgery direction.',
-  stNote: (n, m) => `${n} structures (product of rotation choices ∏(|w|−1)).${m ? ' Showing the first ' + m + ' rows.' : ''} d₃ in Gompf's normalisation: d₃(S³, ξ_std) = −1/2.`,
-  stHead: ['#', 'rot: centre | legs', 'c²', 'd₃(ξ)', 'd(Y,𝔱_ξ)', 'OSS gap'],
-  stWeight: 'A vertex has weight −1 or more: no Legendrian unknot in standard S³ has tb = w+1, so this diagram gives no Stein structure by Legendrian surgery.',
-  dNote: (a, b) => `${a} spinᶜ structures, ${b} distinct values. M is oriented as the boundary of X.`, dMany: n => `${n} spinᶜ structures: too many to list; only the classes of the Stein structures were computed.`, dNeg: 'Not negative definite.',
-  certYes: n => `Embedding found, N = ${n}:`, certNo: '<span class="tag no">No embedding</span> The search exhausted all candidates. No contact structure on the boundary of this filling is planar.', certNA: 'Not applied, or the search limit was reached.',
-  lgCurves: 'positive Dehn twist curves',
-  cvNone1: 'Stein filling X: plumbing graph', cvNone2: 'Red vertex has s = −e − deg < 0: the Gay–Mark planar page cannot be built.', cvNeg: 'Not negative definite: this prototype only handles e(M) < 0.',
-  cvLatNo: 'No embedding Q_X ↪ −I^N  ⇒  sg ≥ 1 (Etnyre)', cvLatYes: 'Q_X embeds in a diagonal lattice: no Etnyre obstruction', cvLatUnk: 'Lattice search hit its limit', cvOuter: 'outer boundary',
-  notesA: `<h2>What is computed, and by which theorem</h2><ul class="tight">
-   <li><b>Plumbing:</b> −1/rᵢ = [a₁,…,a<sub>m</sub>], aⱼ ≤ −2. Q<sub>X</sub> is negative definite ⇔ e(M) = e₀ + Σrᵢ &lt; 0.</li>
-   <li><b>d(Y,𝔱) = max (K² + n)/4</b> over characteristic K in the class of 𝔱. Negative definite star-shaped graphs are almost rational, so the formula holds (Ozsváth–Szabó, Némethi). The best K is found exactly by a Fincke–Pohst lattice search.</li>
-   <li><b>Stein structures:</b> each vertex is a Legendrian unknot with tb = w+1 and rot ∈ {w+2, w+4, …, −w−2}. Different rotation vectors are not isotopic (Lisca–Matić). d₃ = (c² − 3σ − 2χ)/4 = (c² + n − 2)/4.</li>
-   <li><b>Etnyre obstruction:</b> the intersection form of every symplectic filling of a planar ξ embeds in a diagonal −I<sup>N</sup>. No embedding means sg ≥ 1.</li>
-   <li><b>OSS tower test:</b> if ξ is planar, c⁺(ξ) lies in the image of every Uᵈ, hence at the bottom of the tower. This gives d₃(ξ) + ½ = d(Y,𝔱<sub>ξ</sub>); a positive gap means sg ≥ 1. This computable form is my own derivation; on L-spaces the test always returns zero, so it only helps on non-L-spaces.</li>
-   <li><b>Planar open book:</b> if s<sub>v</sub> = −e<sub>v</sub> − deg v ≥ 0 for every v, a Gay–Mark type page: holes are free boundaries, curves are free boundaries and necks, and the monodromy is a positive multitwist along disjoint curves. Check: the invariant factors of the Lefschetz lattice are compared with Q<sub>X</sub>. I reconstructed this construction from the literature; it should be checked against the paper.</li>
-   <li><b>FDTC:</b> for a multitwist along disjoint curves, the FDTC at a boundary component is the number of curves parallel to it.</li></ul>`,
-  notesB: `<h2>Sources and next modules</h2><ul class="tight">
-   <li>E. Stenhede, <a href="https://arxiv.org/abs/2612.11957">genus-one open books on Seifert fibered contact manifolds</a>, arXiv 2612.11957, and its <a href="https://ericstenhede-cloud.github.io/math/Manuscripts/From%20the%20bundle%20of%20cooriented%20lines%20to%20unexpected%20genus-one%20open%20books%20on%20Seifert%20fibered%20contact%20manifolds/">interactive gallery</a>.</li>
-   <li>E. Stenhede, <a href="https://arxiv.org/abs/2604.08010">An algorithm to Legendrian realize a curve on a ribbon surface</a>: the open book → contact surgery direction.</li>
-   <li>E. Medetoğulları, <a href="http://etd.lib.metu.edu.tr/upload/12612605/index.pdf">On the tight contact structures on Seifert fibred 3-manifolds with 4 singular fibers</a>, METU PhD thesis, 2010.</li>
-   <li>J. Etnyre, <a href="https://arxiv.org/abs/math/0404267">Planar open book decompositions and contact structures</a>.</li></ul>
-   <p><b>3D / XR scene:</b> a walkable 11-lesson course on the classical open books of S³, monodromy, stabilization, Legendrian surgery and tightness; the lab tab has Seifert and torus-base towers.</p><p><b>Next:</b> the open book → surgery direction; FDTC and right-veering for monodromies that are not multitwists, via braids and Dynnikov coordinates; a search for genus-one pages when e₀ = −2, −3.</p>`
- }
+ tr: { lang: 'English', h1: 'Sayfalar, binding ve monodromi', lead: 'Açık kitap ayrışımları için üç bölümlü bir çalışma ortamı: Keşfet, Hesapla, Doğrula. Önce topolojik nesne, sonra taşıdığı kontakt yapı.',
+  k1: '1 · Keşfet · 3B ve VR', d1: 'Nasıl görünüyor?', p1: 'S³\'teki klasik open book\'lar, binding ve sayfalar, monodromi, kontakt düzlemleri ve uyumluluk koşulu, Hopf bantları, stabilizasyon, Legendrian cerrahi ve tightlık. 12 adımlı, içinde yürünebilen bir ders.', g1: 'Derslere başla →',
+  k2: '2 · Hesapla · laboratuvar', d2: 'Değişmezleri neler?', p2: 'Seifert manifoldları M(e₀; r₁,…,r<sub>k</sub>): plumbing, H₁, d ve d₃, Stein yapılar, support genus (ξ_can ve EO ailesi için ayrı ayrı), örgüler ve FDTC, open book → cerrahi diyagramı.', g2: 'Laboratuvarı aç →', k3: '3 · Doğrula · testler ve sertifikalar', d3: 'Doğru olduğunu nasıl biliyorum?', p3: 'Tarayıcıda çalışan doğrulama koleksiyonu: lens uzayları Ozsváth–Szabó özyinelemesiyle, FDTC, tam aritmetik, yay kontrolü, iki incelemenin tekrarlanabilir örnekleri. Genus-bir sonuçları için Regina sertifikaları.', g3: 'Testlere git →', tk: 'Bir örnek, baştan sona', tb: 'M(−2; (2/3)⁴) üzerinde genus-bir open book: aynı nesne Keşfet, Hesapla ve Doğrula bölümlerinde',
+  t1: 'Topolojik open book', q1: 'Bir sayfa Σ ve bir monodromi φ, binding sabit kalacak biçimde bir 3-manifold verir. Burada yalnızca manifold vardır: her kapalı 3-manifoldun bir open book\'u, hatta düzlemsel sayfalı bir open book\'u vardır.',
+  t2: 'Kontakt yapıyı taşıyan open book', q2: 'Thurston–Winkelnkemper her open book\'tan bir kontakt yapı kurar; Giroux\'ya göre bu yapı izotopiye kadar tektir ve open book\'u pozitif stabilizasyona kadar belirler. Support genus, right-veering ve tightlık sonuçları bir kontakt yapıya aittir, manifolda değil. Laboratuvardaki her satır hangi ξ için olduğunu söyler.',
+  lt: 'Bu sürümde ne değişti', refs: 'Kaynaklar: Stenhede, arXiv 2612.11957 (2026) · Ghiggini–Golla–Plamenevskaya, Ann. Inst. Fourier 70 (2020) · Etnyre–Ozbagci, Open books and plumbings, IMRN 2006 · Etnyre, Planar open book decompositions and contact structures, 2004 · Medetoğulları, ODTÜ doktora tezi, 2010.',
+  log: ['Support genus artık kontakt yapıya göre veriliyor: ξ_can ve Legendrian gerçeklemeler ξ_J ayrı satırlarda.',
+   'Eklenen sonuçlar: GGP Thm 1.2 (kötü tepe ⇒ ξ_can düzlemsel değil), GGP Thm 1.5 (konfigürasyon engeli), Etnyre–Ozbagci Thm 4.1 (genus g(Γ) sayfa). Önceden "açık bölge" görünen M(−3; 1/2⁴), M(−2; 1/3⁴) ve Poincaré küresi artık sg = 1.',
+   'Yay çizimi: yay bir sınırdan başlamalı, bir sınıra değdiği anda biter; deliklerden geçen, sınırda bitmeyen ya da kendini kesen yaylar reddedilir.',
+   'Doğrulama koleksiyonu: lens uzaylarının d-invariantları Ozsváth–Szabó özyinelemesiyle (57/57), Brieskorn küreleri, FDTC, twist yönü ve yay kontrolü.',
+   'Genus-bir arayışında k = 2 binding eğimleri yanlış ayarlanmıştı; bir d-invariant eşitsizliği hatayı gösterdi, eğimler bağıntılarla yeniden sertifikalandı ve arama tekrarlandı.',
+   'Torus tabanlı örneklerde atıf düzeltildi: T² üzerindeki Boothby–Wang yapıları için sg = 1 zaten GGP Cor 1.8\'den çıkıyor; Stenhede\'nin yeni sonucu taban genusu ≥ 2 için.',
+   'Bağımsız matematik denetiminden alınanlar: tam sayı sınırını aşan hesaplar yuvarlanmıyor, reddediliyor; e₀ = −3.5 gibi girdiler kırpılmıyor; Gay–Mark sayfası için açık kafes izometrisi R Rᵀ = −Q denetleniyor; Σ(2,3,n) bağlantılarında ξ_can için Milnor open book\'u genus 1 veriyor; e(M) ≥ 0 olan, tüm ağırlıkları ≤ −2 plumbing\'lerde Legendrian gerçeklemeler Etnyre + EO ile sg = 1.',
+   'Genus-bir arayışı: M(−2; (2/3)⁴) ve M(−2; 1/2, (2/3)³) üzerinde iki binding bileşenli, bilgisayarla sertifikalanmış genus-bir sayfalar bulundu; dolguları b₂⁺ = 1 olduğundan bu yapılar düzlemsel değil.',
+   'XR: three.js artık yerel (vendor/); WebGL açılamazsa dersler metin olarak gösteriliyor.',
+   'İkinci inceleme: örgü ayrıştırıcısında grup üsleri artık işaretiyle uygulanıyor ((T1)^3 = T1^3, (D)^-1 = D^-1); Δ yarım bükülme, D ya da Δ² tam bükülme; saf olmayan örgüler için kontakt hüküm verilmiyor.',
+   'OSS testi satır satır: pozitif fark olan yapılar için sg = 1 ayrıca yazılıyor; d, d₃ ve OSS farkları BigInt ile tam (ör. 1/7, …, 1/31 liflerinde fark tam 8).',
+   'Kapsam: EO Thm 4.1 yalnız Önerme 3.1 ailesi için; ξ_can bu ailenin tutarlı üyesi (Bhupal–Ozbagci Thm 1.1, varsayımlarıyla); Etnyre engeli yalnız bu plumbing\'in doldurduğu yapılar için. Disk özel durumunda φ = id; gömmenin Gram matrisi denetleniyor; aynı izi geri alan yaylar reddediliyor.',
+   'XR: kontakt düzlemleri ve uyumluluk koşulu için yeni ders (S³\'te ξ_std düzlemleri ve Reeb = Hopf akışı); pano, laboratuvarla aynı raporu okuyor; dikey silindirler artık sınır torusu olarak tanıtılıyor.',
+   'Yeni: Bir örnek, baştan sona (example.html). M(−2; (2/3)⁴) üzerindeki genus-bir open book için Keşfet, Hesapla ve Doğrula bölümleri; sertifikalar ve betikler pakette genus1/ klasöründe.',
+   'Sertifikalar: her laboratuvar sonucunun altında Kanıt, Kesişim matrisi, JSON sertifikası ve Yeniden üret; bağımsız Python denetleyicisi (reproduce/check_certificate.py) girdiden her şeyi yeniden hesaplar. Genus-bir örnekleri için Regina üçgenlemeleri, kelime listeleri ve verify_example.py.'] },
+ en: { lang: 'Türkçe', h1: 'Pages, binding and monodromy', lead: 'A three-part workspace on open book decompositions: Explore, Compute, Verify. First the topological object, then the contact structure it supports.',
+  k1: '1 · Explore · 3D and VR', d1: 'What does it look like?', p1: 'The classical open books of S³, binding and pages, monodromy, contact planes and the compatibility condition, Hopf bands, stabilization, Legendrian surgery and tightness. A 12-step course you can walk through.', g1: 'Start the lessons →',
+  k2: '2 · Compute · laboratory', d2: 'What are its invariants?', p2: 'Seifert manifolds M(e₀; r₁,…,r<sub>k</sub>): plumbing, H₁, d and d₃, Stein structures, support genus (separately for ξ_can and the EO family), braids and FDTC, open book → surgery diagram.', g2: 'Open the laboratory →', k3: '3 · Verify · tests and certificates', d3: 'How do I know it is right?', p3: 'A validation collection that runs in the browser: lens spaces against the Ozsváth–Szabó recursion, FDTC, exact arithmetic, arc checks, the reproducible examples of both reviews. Regina certificates for the genus-one results.', g3: 'Go to the tests →', tk: 'One example, end to end', tb: 'A genus-one open book on M(−2; (2/3)⁴): the same object in Explore, Compute and Verify',
+  t1: 'Topological open books', q1: 'A page Σ and a monodromy φ, with the binding fixed, give a 3-manifold. Only the manifold is there: every closed 3-manifold has an open book, even one with planar pages.',
+  t2: 'Open books supporting a contact structure', q2: 'Thurston–Winkelnkemper build a contact structure from every open book; by Giroux it is unique up to isotopy and determines the open book up to positive stabilization. Support genus, right-veering and tightness belong to a contact structure, not to the manifold. Every row in the laboratory says which ξ it is about.',
+  lt: 'What changed in this version', refs: 'Sources: Stenhede, arXiv 2612.11957 (2026) · Ghiggini–Golla–Plamenevskaya, Ann. Inst. Fourier 70 (2020) · Etnyre–Ozbagci, Open books and plumbings, IMRN 2006 · Etnyre, Planar open book decompositions and contact structures, 2004 · Medetoğulları, METU PhD thesis, 2010.',
+  log: ['Support genus is now given per contact structure: ξ_can and the Legendrian realizations ξ_J have separate rows.',
+   'New results used: GGP Thm 1.2 (bad vertex ⇒ ξ_can is not planar), GGP Thm 1.5 (configuration obstruction), Etnyre–Ozbagci Thm 4.1 (genus g(Γ) pages). M(−3; 1/2⁴), M(−2; 1/3⁴) and the Poincaré sphere, previously shown as an "open region", now have sg = 1.',
+   'Arc drawing: an arc must start on the boundary and ends as soon as it touches the boundary; arcs through holes, arcs that do not end on the boundary and self-crossing arcs are rejected.',
+   'Validation collection: d-invariants of lens spaces against the Ozsváth–Szabó recursion (57/57), Brieskorn spheres, FDTC, twist direction and the arc check.',
+   'In the genus-one search the k = 2 binding slopes had been calibrated wrongly; a d-invariant inequality exposed the error, the slopes were recertified with relations and the search was rerun.',
+   'Attribution fixed for the torus-base examples: sg = 1 for Boothby–Wang structures over T² already follows from GGP Cor 1.8; Stenhede\'s new result is for bases of genus ≥ 2.',
+   'Adopted from an independent mathematical audit: computations beyond the safe integer range are refused rather than rounded; inputs like e₀ = −3.5 are no longer truncated; the Gay–Mark page is checked by the explicit lattice isometry R Rᵀ = −Q; for Σ(2,3,n) links the Milnor open book gives genus 1 for ξ_can; for plumbings with e(M) ≥ 0 and all weights ≤ −2 the Legendrian realizations have sg = 1 by Etnyre + EO.',
+   'Genus-one search: computer-certified genus-one pages with two binding components were found on M(−2; (2/3)⁴) and M(−2; 1/2, (2/3)³); their fillings have b₂⁺ = 1, so these structures are not planar.',
+   'XR: three.js is now local (vendor/); if WebGL cannot start, the lessons are shown as text.',
+   'Second review: group powers in the braid parser now carry their sign ((T1)^3 = T1^3, (D)^-1 = D^-1); Δ is the half twist, D or Δ² the full twist; no contact statement for braids that are not pure.',
+   'OSS row by row: structures with a positive gap are listed with sg = 1; d, d₃ and the OSS gaps are exact with BigInt (e.g. the gap is exactly 8 for fibres 1/7, …, 1/31).',
+   'Scope: EO Thm 4.1 only for the family of Proposition 3.1; ξ_can is the consistent member of that family (Bhupal–Ozbagci Thm 1.1, with its hypotheses); the Etnyre obstruction only for structures filled by this plumbing. φ = id in the disk case; the Gram matrix of an embedding is checked; arcs retracing their own trace are rejected.',
+   'XR: a new lesson on contact planes and the compatibility condition (ξ_std planes and the Reeb = Hopf flow on S³); the board reads the same report as the laboratory; the vertical cylinders are now introduced as boundary tori.',
+   'New: One example, end to end (example.html). Explore, Compute and Verify sections for the genus-one open book on M(−2; (2/3)⁴); certificates and scripts in the genus1/ folder of the package.',
+   'Certificates: under every laboratory result there are Proof, Intersection matrix, a JSON certificate and Reproduce; an independent Python checker (reproduce/check_certificate.py) recomputes everything from the input. For the genus-one examples: Regina triangulations, word lists and verify_example.py.'] }
 };
-let LANG = 'tr';
-try { const s = localStorage.getItem('oblab-lang'); if (s === 'en' || s === 'tr') LANG = s; } catch (e) {}
-const t = (k, ...a) => { const v = T[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
-function applyStatic() {
-  document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
-  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
-  $('lang').textContent = t('langBtn');
-  $('notesA').innerHTML = t('notesA'); $('notesB').innerHTML = t('notesB');
-  const sel = $('preset'), cur = sel.value;
-  sel.innerHTML = `<option value="">${esc(t('choose'))}</option>` + PRESETS.map((p, i) => `<option value="${i}">${esc(t('P')[i])}</option>`).join('');
-  sel.value = cur;
+let L = 'tr'; try { const s = localStorage.getItem('oblab-lang'); if (s === 'en' || s === 'tr') L = s; } catch (e) {}
+function apply() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[L][el.dataset.i]; if (typeof v === 'string') el.innerHTML = v; });
+  document.getElementById('lang').textContent = T[L].lang;
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  document.getElementById('log').innerHTML = T[L].log.map(x => `<li>${esc(x)}</li>`).join('');
 }
-$('lang').addEventListener('click', () => { LANG = LANG === 'tr' ? 'en' : 'tr'; try { localStorage.setItem('oblab-lang', LANG); } catch (e) {} applyStatic(); if (R) render(); });
-
-const PRESETS = [
-  { e0: -4, rs: ['1/2', '1/2', '1/2', '1/2'] }, { e0: -4, rs: ['1/2', '2/3', '1/3', '3/5'] }, { e0: -3, rs: ['2/3', '2/3', '2/3', '2/3'] },
-  { e0: -3, rs: ['1/2', '1/2', '1/2', '1/2'] }, { e0: -3, rs: ['1/2', '2/3', '3/4', '1/3'] }, { e0: -2, rs: ['1/3', '1/3', '1/3', '1/3'] },
-  { e0: -2, rs: ['1/2', '2/3', '4/5'] }, { e0: -1, rs: ['1/2', '1/3', '1/7'] }, { e0: -5, rs: [] }
-];
-const KEY = 'oblab-v0';
-let R = null, G = null, alpha = [], iter = 1;
-
-// ---------- inputs ----------
-const rsBox = $('rs');
-function setInputs(e0, rs) {
-  $('e0').value = e0; const n = Math.max(4, rs.length);
-  rsBox.innerHTML = Array.from({ length: n }, (_, i) => `<input id="r${i}" aria-label="r${i + 1}" placeholder="r${i + 1}" value="${esc(rs[i] || '')}">`).join('');
-}
-$('preset').addEventListener('change', e => { const p = PRESETS[e.target.value]; if (p) { setInputs(p.e0, p.rs); run(); } });
-$('add').addEventListener('click', () => { const n = rsBox.children.length; if (n >= 8) return; const el = document.createElement('input'); el.id = 'r' + n; el.placeholder = 'r' + (n + 1); el.setAttribute('aria-label', 'r' + (n + 1)); rsBox.appendChild(el); el.focus(); });
-$('go').addEventListener('click', run);
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') run(); });
-
-function readInputs() {
-  const e0 = parseInt($('e0').value, 10); if (!Number.isFinite(e0)) throw new Error(t('errE0'));
-  const raw = [...rsBox.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
-  const rs = raw.map(s => { const f = O.parseFrac(s); if (!f || !(f.q > 0 && f.q < f.p)) throw new Error(t('errR', s)); return f; });
-  if (rs.length > 8) throw new Error(t('errMany'));
-  return { e0, rs, raw };
-}
-let lastErr = null;
-function run() {
-  let inp;
-  try { inp = readInputs(); lastErr = null; } catch (err) { lastErr = err.message; verdict('no', t('errT'), err.message); return; }
-  try { localStorage.setItem(KEY, JSON.stringify({ e0: inp.e0, rs: inp.raw })); } catch (e) {}
-  R = O.analyse(inp.e0, inp.rs, { budget: 3e6, maxClasses: 6000, steinCap: 3000 });
-  R.k = inp.rs.length; R.e0 = inp.e0;
-  G = R.negdef && R.pob && R.pob.ok ? O.pageGeometry(R.pob) : null;
-  alpha = G ? O.presetArc(G, 'A') : []; iter = 1;
-  render();
-}
-function verdict(kind, h, p) { const v = $('verdict'); v.className = 'verdict ' + (kind || ''); v.innerHTML = `<h2>${esc(h)}</h2><p>${esc(p)}</p>`; }
-function regime(e0, k) { if (k !== 4) return ''; const r = t('reg'); return e0 <= -4 ? r.le4 : e0 === -3 ? r.m3 : e0 === -2 ? r.m2 : e0 === -1 ? r.m1 : r.ge0; }
-const comp = c => c === 'outer' ? t('outer') : c;
-
-function render() {
-  const P = R.P;
-  drawGraph();
-  const st = R.stein && R.stein.ok ? R.stein : null;
-  const ossBad = st ? st.list.filter(s => s.gap.n > 0) : [];
-  const gm = R.pob && R.pob.ok;
-  const badS = R.pob && !R.pob.ok && R.pob.s ? R.pob.s.map((v, i) => v < 0 ? 'v' + i : null).filter(Boolean).join(', ') : '';
-  if (!R.negdef) verdict('', t('vNegH'), t('vNegP', O.fstr(R.eorb)));
-  else if (R.lattice.status === 'none') verdict('no', t('vLatH'), t('vLatP', st ? st.count : 0));
-  else if (ossBad.length) verdict('no', t('vOssH', ossBad.length), t('vOssP'));
-  else if (gm) verdict('yes', t('vGmH'), t('vGmP', R.pob.boundary, R.pob.curves.length));
-  else if (!st) verdict('', t('vNoStH'), t('vNoStP', R.e0, R.lattice.status === 'embeds'));
-  else verdict('', t('vOpenH'), t('vOpenP', badS, regime(R.e0, R.k)));
-
-  const h1 = R.h1.length ? R.h1.map(x => x === 0 ? 'Z' : 'Z/' + x).join(' ⊕ ') : '0';
-  $('topo').innerHTML = `<div class="big">|H₁| = ${R.absdet || '∞'}</div>
-   <dl class="kv"><dt>${t('k_h1')}</dt><dd>${h1}</dd><dt>${t('k_e')}</dt><dd>${O.fstr(R.eorb)}</dd><dt>${t('k_n')}</dt><dd>${P.n}</dd>
-   <dt>${t('k_nd')}</dt><dd>${R.negdef ? t('yes') : t('no')}</dd><dt>${t('k_bad')}</dt><dd>${R.bad.length ? R.bad.map(i => 'v' + i).join(', ') : t('none')}</dd>
-   <dt>${t('k_legs')}</dt><dd>${P.legs.map(l => `${l.r.q}/${l.r.p} → [${l.cf.map(b => -b).join(', ')}]`).join('<br>') || '—'}</dd></dl>
-   ${regime(R.e0, R.k) ? `<p class="hint">${esc(regime(R.e0, R.k))}</p>` : ''}`;
-
-  if (!R.negdef) $('sg').innerHTML = `<p class="hint">${t('noTests')}</p>`;
-  else {
-    const L = R.lattice.status, lt = L === 'none' ? `<span class="tag no">${t('latNone')}</span>` : `<span class="tag">${L === 'embeds' ? t('latEmb') : t('latUnk')}</span>`;
-    const ot = !st ? `<span class="tag">${t('noStein')}</span>` : ossBad.length ? `<span class="tag no">${esc(t('ossBad', ossBad.length, st.list.length))}</span>` : `<span class="tag">${esc(t('ossOk', st.list.length))}</span>`;
-    const gt = gm ? `<span class="tag yes">${t('gmYes')}</span>` : `<span class="tag">${esc(t('gmNo', badS))}</span>`;
-    $('sg').innerHTML = `<h3>${t('latT')}</h3>${lt}<p class="hint">${t('steps', R.lattice.nodes)}</p><h3>${t('ossT')}</h3>${ot}<h3>${t('gmT')}</h3>${gt}
-      <p class="hint">s<sub>v</sub> = −e<sub>v</sub> − deg v: ${R.pob ? R.pob.s.map((v, i) => 'v' + i + ':' + v).join(' ') : ''}</p>`;
-  }
-
-  if (gm) {
-    const pob = R.pob;
-    $('ob').innerHTML = `<div class="big">${t('obBig', pob.boundary)}</div>
-     <dl class="kv"><dt>${t('obMono')}</dt><dd>${t('obMonoV', pob.curves.length)}</dd><dt>${t('obChk')}</dt><dd>${pob.check.same ? t('obChkOk') : t('obChkBad')}</dd></dl>
-     <h3>${t('curvesT')}</h3><div class="chips">${pob.curves.map(c => `<span class="chip">τ{${c.set.map(h => 'h' + h).join(',')}}</span>`).join('')}</div>
-     <h3>${t('fdtcT')}</h3><div class="chips">${pob.fdtc.map(f => `<span class="chip">${esc(comp(f.comp))}: <b>${f.c}</b></span>`).join('')}</div>
-     <p class="hint">${t('rv')}</p>`;
-  } else $('ob').innerHTML = `<p>${esc(t('noPage', badS))}</p><p class="hint">${t('nextMod')}</p>`;
-
-  if (st) {
-    const rows = st.list.slice(0, 150);
-    $('steinNote').textContent = t('stNote', st.count, st.count > rows.length ? rows.length : 0);
-    $('stein').innerHTML = `<thead><tr>${t('stHead').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((s, i) => `<tr><td>${i + 1}</td><td><code>${s.rot[0]} | ${s.rot.slice(1).join(' ')}</code></td><td>${O.fstr(s.c2)}</td><td>${O.fstr(s.d3)}</td><td>${O.fstr(s.dY)}</td><td class="${s.gap.n > 0 ? 'pos' : ''}">${O.fstr(s.gap)}</td></tr>`).join('')}</tbody>`;
-  } else { $('steinNote').textContent = R.negdef && R.stein ? t('stWeight') : '—'; $('stein').innerHTML = ''; }
-
-  const di = R.dinv;
-  if (di && di.classes) {
-    const m = new Map(); di.classes.forEach(c => { const k = O.fstr(c.d); m.set(k, (m.get(k) || 0) + 1); });
-    const arr = [...m.entries()].sort((a, b) => num(b[0]) - num(a[0]));
-    $('dNote').textContent = t('dNote', di.classes.length, arr.length);
-    $('dlist').innerHTML = arr.map(([v, c]) => `<span class="chip"><b>${v}</b> ×${c}</span>`).join('');
-  } else if (di) { $('dNote').textContent = t('dMany', di.total); $('dlist').innerHTML = ''; }
-  else { $('dNote').textContent = t('dNeg'); $('dlist').innerHTML = ''; }
-
-  const Lt = R.lattice;
-  if (R.negdef && Lt.status === 'embeds') $('cert').innerHTML = `<p>${t('certYes', Lt.N)}</p>` + Lt.vecs.map((v, i) => `<code>v${i} (w=${P.w[i]}) ↦ ${v.map(([c, a], j) => (a < 0 ? ' − ' : (j ? ' + ' : '')) + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'e' + (c + 1)).join('')}</code>`).join('');
-  else if (R.negdef && Lt.status === 'none') $('cert').innerHTML = `<p>${t('certNo')}</p>`;
-  else $('cert').innerHTML = `<p class="hint">${t('certNA')}</p>`;
-  drawPage();
-}
-function num(s) { const [a, b] = s.split('/'); return b ? a / b : +a; }
-
-// ---------- plumbing graph (SVG) ----------
-function drawGraph() {
-  const svg = $('graph'), W = svg.clientWidth || 300, H = 170, P = R.P, legs = P.legs;
-  const maxL = Math.max(1, ...legs.map(l => l.ids.length)), step = Math.min(46, (W - 90) / maxL), cx = 22, cy = H / 2, pos = { 0: [cx, cy] };
-  legs.forEach((l, i) => { const y = legs.length === 1 ? cy : 18 + i * (H - 36) / (legs.length - 1); l.ids.forEach((id, j) => pos[id] = [cx + 40 + j * step, y]); });
-  let s = '';
-  P.edges.forEach(([a, b]) => s += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--line)" stroke-width="2"/>`);
-  P.w.forEach((w, i) => { const [x, y] = pos[i], bad = R.bad.includes(i); s += `<circle cx="${x}" cy="${y}" r="13" fill="var(--bg)" stroke="${bad ? 'var(--acc)' : 'var(--curve)'}" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${w}</text>`; });
-  legs.forEach(l => { const last = pos[l.ids[l.ids.length - 1]]; s += `<text x="${last[0] + 18}" y="${last[1] + 4}" font-size="12" fill="var(--mute)">${l.r.q}/${l.r.p}</text>`; });
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
-}
-
-// ---------- page canvas ----------
-const cv = $('page'); let F = null;
-function frame() { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = w / 1.45; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); return { dpr, S: cv.height / 2.15, ox: cv.width / 2, oy: cv.height / 2 }; }
-const toScr = z => [F.ox + z[0] * F.S, F.oy - z[1] * F.S];
-const toMath = (x, y) => [(x * F.dpr - F.ox) / F.S, -(y * F.dpr - F.oy) / F.S];
-function css(v) { const d = document.createElement('span'); d.style.color = `var(${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }
-function poly(ctx, pts) { ctx.beginPath(); pts.forEach((z, i) => { const [x, y] = toScr(z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
-function drawPage() {
-  F = frame(); const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const c = { ink: css('--ink'), bg: css('--bg'), cur: css('--curve'), acc: css('--acc'), pale: css('--pale'), mute: css('--mute') }, lw = F.dpr;
-  $('legend').innerHTML = G ? `<span><i class="dot" style="background:${c.cur}"></i>${t('lgCurves')}</span><span><i class="dot" style="background:${c.ink}"></i>α</span><span><i class="dot" style="background:${c.acc}"></i>φ${iter > 1 ? '^' + iter : ''}(α)</span>` : '';
-  $('arcctl').style.display = G ? '' : 'none';
-  ctx.font = `${13 * F.dpr}px Inter, sans-serif`; ctx.textAlign = 'center';
-  if (!G) { drawBigGraph(ctx, c); return; }
-  ctx.fillStyle = c.bg; ctx.beginPath(); ctx.arc(F.ox, F.oy, F.S, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = c.ink; ctx.lineWidth = 2 * lw; ctx.stroke();
-  ctx.strokeStyle = c.cur; ctx.lineWidth = 1.4 * lw;
-  for (const k of G.C) { ctx.setLineDash(k.kind === 'tube' ? [5 * lw, 4 * lw] : []); poly(ctx, O.curvePoints(G, k)); }
-  ctx.setLineDash([]);
-  for (let j = 0; j < G.H; j++) { const [x, y] = toScr([G.hx(j), 0]); ctx.fillStyle = c.pale; ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5 * lw; ctx.beginPath(); ctx.arc(x, y, G.rh * F.S, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.fillStyle = c.mute; ctx.fillText('h' + j, x, y + G.rh * F.S + 15 * F.dpr); }
-  if (alpha.length > 1) {
-    ctx.lineWidth = 2.2 * lw; ctx.strokeStyle = c.acc; poly(ctx, O.imageArc(G, alpha, iter));
-    ctx.lineWidth = 1.6 * lw; ctx.strokeStyle = c.ink; ctx.setLineDash([3 * lw, 3 * lw]); poly(ctx, alpha); ctx.setLineDash([]);
-    const [x, y] = toScr(alpha[0]); ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(x, y, 4 * lw, 0, 2 * Math.PI); ctx.fill();
-  }
-  ctx.fillStyle = c.mute; ctx.textAlign = 'left'; ctx.fillText(t('cvOuter'), F.ox + F.S * 0.72, F.oy - F.S * 0.74);
-}
-function drawBigGraph(ctx, c) {
-  const P = R.P, d = F.dpr, W = cv.width, H = cv.height, legs = P.legs, s = R.pob && R.pob.s ? R.pob.s : P.w.map(() => 0);
-  const maxL = Math.max(1, ...legs.map(l => l.ids.length)), x0 = W * 0.16, step = Math.min(110 * d, (W * 0.74) / maxL), top = H * 0.2, bot = H * 0.78, cy = (top + bot) / 2, pos = { 0: [x0, cy] };
-  legs.forEach((l, i) => { const y = legs.length === 1 ? cy : top + i * (bot - top) / (legs.length - 1); l.ids.forEach((id, j) => pos[id] = [x0 + step * (j + 1), y]); });
-  ctx.textAlign = 'left'; ctx.fillStyle = c.ink; ctx.font = `600 ${15 * d}px "Space Grotesk", Inter, sans-serif`; ctx.fillText(t('cvNone1'), 16 * d, 28 * d);
-  ctx.font = `${13 * d}px Inter, sans-serif`; ctx.fillStyle = c.mute; ctx.fillText(R.negdef ? t('cvNone2') : t('cvNeg'), 16 * d, 48 * d);
-  ctx.strokeStyle = c.mute; ctx.lineWidth = 2 * d; P.edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...pos[a]); ctx.lineTo(...pos[b]); ctx.stroke(); });
-  const r = 17 * d; ctx.textAlign = 'center';
-  P.w.forEach((w, i) => { const [x, y] = pos[i], bad = R.negdef && s[i] < 0;
-    ctx.fillStyle = c.bg; ctx.strokeStyle = bad ? c.acc : c.cur; ctx.lineWidth = (bad ? 3 : 2) * d; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c.ink; ctx.font = `600 ${13 * d}px Inter, sans-serif`; ctx.fillText(String(w), x, y + 4.5 * d);
-    if (R.negdef) { ctx.fillStyle = bad ? c.acc : c.mute; ctx.font = `${12 * d}px Inter, sans-serif`; ctx.fillText('s=' + s[i], x, y + r + 15 * d); } });
-  ctx.textAlign = 'left'; ctx.font = `${12 * d}px Inter, sans-serif`; ctx.fillStyle = c.mute;
-  legs.forEach(l => { const [x, y] = pos[l.ids[l.ids.length - 1]]; ctx.fillText(l.r.q + '/' + l.r.p, x + r + 8 * d, y + 4 * d); });
-  if (R.negdef) { const L = R.lattice.status; ctx.font = `600 ${14 * d}px Inter, sans-serif`; ctx.fillStyle = L === 'none' ? c.acc : c.ink; ctx.fillText(L === 'none' ? t('cvLatNo') : L === 'embeds' ? t('cvLatYes') : t('cvLatUnk'), 16 * d, H - 18 * d); }
-}
-['1', '2', '3'].forEach(k => $('it' + k).addEventListener('click', () => { iter = +k; drawPage(); }));
-$('arcA').addEventListener('click', () => { if (G) { alpha = O.presetArc(G, 'A'); drawPage(); } });
-$('arcB').addEventListener('click', () => { if (G) { alpha = O.presetArc(G, 'B'); drawPage(); } });
-$('clr').addEventListener('click', () => { alpha = []; drawPage(); });
-let drawing = false;
-const snap = z => { const r = Math.hypot(z[0], z[1]); return r > 0.9 ? [z[0] / r, z[1] / r] : z; };
-cv.addEventListener('pointerdown', e => { if (!G) return; const r = cv.getBoundingClientRect(), z = toMath(e.clientX - r.left, e.clientY - r.top); if (Math.hypot(...z) > 1.05) return; drawing = true; cv.setPointerCapture(e.pointerId); alpha = [snap(z)]; });
-cv.addEventListener('pointermove', e => { if (!drawing) return; const r = cv.getBoundingClientRect(); let z = toMath(e.clientX - r.left, e.clientY - r.top); const n = Math.hypot(...z); if (n > 1) z = [z[0] / n, z[1] / n]; const l = alpha[alpha.length - 1]; if (Math.hypot(z[0] - l[0], z[1] - l[1]) > 0.008) { alpha.push(z); drawPage(); } });
-cv.addEventListener('pointerup', () => { if (!drawing) return; drawing = false; if (alpha.length > 1) alpha[alpha.length - 1] = snap(alpha[alpha.length - 1]); drawPage(); });
-const ro = new ResizeObserver(() => { if (R) { drawGraph(); drawPage(); } }); ro.observe(cv);
-new MutationObserver(() => R && drawPage()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-// ---------- boot ----------
-applyStatic();
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-if (saved && Number.isFinite(saved.e0) && Array.isArray(saved.rs)) setInputs(saved.e0, saved.rs); else setInputs(PRESETS[0].e0, PRESETS[0].rs);
-run();
+document.getElementById('lang').addEventListener('click', () => { L = L === 'tr' ? 'en' : 'tr'; try { localStorage.setItem('oblab-lang', L); } catch (e) {} apply(); });
+apply();
 }
 </script>
-</body></html>
+</body>
+</html>

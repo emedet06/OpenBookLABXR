@@ -1,0 +1,14 @@
+# E6 link M(-2;1/2,2/3,2/3)
+# page S_1,1; positive Dehn twists along a0, b1; applied left to right; up to cyclic rotation
+# all length-8 words found by the search (k = 1, length <= 10), each certified by Regina; orientation from the linking form (same)
+a0 a0 a0 b1 a0 a0 a0 b1
+a0 a0 a0 b1 a0 a0 b1 b1
+a0 a0 a0 b1 b1 a0 a0 b1
+a0 a0 b1 a0 a0 b1 a0 b1
+a0 a0 b1 a0 b1 a0 b1 b1
+a0 a0 b1 b1 a0 b1 a0 b1
+a0 a0 b1 b1 a0 b1 b1 b1
+a0 a0 b1 b1 b1 a0 b1 b1
+a0 b1 a0 b1 a0 b1 a0 b1
+a0 b1 a0 b1 b1 a0 b1 b1
+a0 b1 b1 b1 a0 b1 b1 b1

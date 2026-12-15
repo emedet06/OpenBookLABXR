@@ -1,21 +1,15 @@
-# Open Book Lab
+# Genus-one search: data and scripts / Genus-bir arayışı: veri ve betikler
 
-**TR.** Open book ayrışımları için iki dilli (Türkçe / İngilizce) bir hesap laboratuvarı ve yürünebilir bir WebXR kursu.
+**TR.** Bu klasör, laboratuvarın genus-bir kartındaki ve `example.html` sayfasındaki sonuçların yeniden üretilmesi içindir.
 
-- `index.html`: Seifert M(e₀; r₁,…,r_k) → plumbing → H₁, d-invariantları, Stein yapılar ve d₃, Etnyre ve OSS düzlemsellik testleri, Gay–Mark tipi düzlemsel sayfa ve monodromi deneyi.
-- `xr.html`: three.js / WebXR sahnesi. "Öğren" sekmesinde 11 ders var: S³'teki klasik open book'lar, monodromi, Hopf bantları, stabilizasyon, Legendrian cerrahi ↔ Dehn twist, tightlık ve Stein. "Laboratuvar" sekmesinde Seifert ve torus tabanlı mapping torus kuleleri var.
-- `engine.js`: iki sayfanın paylaştığı hesap çekirdeği.
+- `certificates.json`: yazılım sürümleri (SnapPy 3.3.2, Regina 7.4, Python 3.13), binding doldurma eğimleri ve onları sertifikalayan bağıntılar, dört örnek için tam veriler (kelime, eğimler, H₁, Twister üçgenlemesinin ve hedefin Regina izomorfizma imzaları, ortak imza, Lefschetz Gram matrisi, eylemsizlik, Smith çarpanları, bağlama formuna göre yön, hedef plumbing matrisi) ve beş hedef için arama kayıtları (aranan aile, uzunluk sınırları, sayılan kelimeler, H₁ ve TV eşleşmeleri, bulunan her kelimenin yön ve sertifika durumu).
+- Aranan aile: S₁,ₖ üzerinde Labruère–Paris eğrileri a₀, …, a_{k−1}, b₁ boyunca pozitif Dehn twist kelimeleri, döngüsel kaydırmaya kadar. k = 1 için uzunluk ≤ 10 (kontrol), k = 2 için ≤ 12, k = 3 için ≤ 10 (M(−3; 2/3⁴) için önceki turda k = 2 ≤ 13, k = 3 ≤ 11).
+- Süzgeçler: varyasyon haritasıyla H₁; Turaev–Viro (r = 5, 7; M(−2; 1/3⁴) için r = 4, 6, çünkü r = 5, 7'de hedefte sıfır); Lefschetz kafesinin bağlama formu (±hedef); negatif tanımlı dolgularda d-invariant eşitsizliği; sonunda Regina'da yeniden üçgenleme ile ortak izomorfizma imzası.
+- Çalıştırma: `pip install snappy regina sympy`, sonra `python3 calib.py` (eğim sertifikaları), `python3 run_target.py D` (bir hedef), `python3 cert.py` (sertifika dosyası).
 
-**GitHub Pages:** üç dosyayı bir deponun köküne (ya da bir klasöre) koy, Settings → Pages'tan yayımla. Kulaklıkta (ör. Quest Browser) `xr.html` adresini aç ve "VR'a gir"e bas. WebXR, HTTPS üzerinden ve çerçeve (iframe) olmadan açıldığında çalışır.
+**EN.** This folder reproduces the results in the laboratory's genus-one card and on `example.html`.
 
----
-
-**EN.** A bilingual (Turkish / English) computation lab and walkable WebXR course on open book decompositions.
-
-- `index.html`: Seifert M(e₀; r₁,…,r_k) → plumbing → H₁, d-invariants, Stein structures and d₃, Etnyre and OSS planarity tests, Gay–Mark type planar page and a monodromy experiment.
-- `xr.html`: three.js / WebXR scene. The "Learn" tab has 11 lessons: the classical open books of S³, monodromy, Hopf bands, stabilization, Legendrian surgery ↔ Dehn twists, tightness and Stein fillability. The "Lab" tab has mapping-torus towers for Seifert and torus-base examples.
-- `engine.js`: the computation core shared by both pages.
-
-**GitHub Pages:** put the three files at the root of a repository (or in a folder) and publish from Settings → Pages. On a headset (e.g. Quest Browser) open `xr.html` and press "Enter VR". WebXR works when the page is served over HTTPS and not inside a frame.
-
-three.js r147 is loaded from cdn.jsdelivr.net.
+- `certificates.json`: software versions (SnapPy 3.3.2, Regina 7.4, Python 3.13), the binding filling slopes and the relations that certify them, full data for four examples (word, slopes, H₁, Regina isomorphism signatures of the Twister triangulation and of the target, the common signature, Lefschetz Gram matrix, inertia, Smith factors, orientation from the linking form, target plumbing matrix) and search records for five targets (family searched, length bounds, words enumerated, H₁ and TV matches, orientation and certificate status of every word found).
+- Family searched: positive Dehn twist words in the Labruère–Paris curves a₀, …, a_{k−1}, b₁ on S₁,ₖ, up to cyclic rotation. Length ≤ 10 for k = 1 (control), ≤ 12 for k = 2, ≤ 10 for k = 3 (for M(−3; 2/3⁴) the previous round used k = 2 ≤ 13, k = 3 ≤ 11).
+- Filters: H₁ via the variation map; Turaev–Viro (r = 5, 7; r = 4, 6 for M(−2; 1/3⁴), where r = 5, 7 vanish on the target); the linking form of the Lefschetz lattice (± target); the d-invariant inequality for negative definite fillings; finally a common isomorphism signature of retriangulations in Regina.
+- Running: `pip install snappy regina sympy`, then `python3 calib.py` (slope certificates), `python3 run_target.py D` (one target), `python3 cert.py` (the certificate file).

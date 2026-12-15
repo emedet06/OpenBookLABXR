@@ -1,0 +1,5 @@
+# Poincare sphere Sigma(2,3,5) = M(-2;1/2,2/3,4/5)
+# page S_1,1; checked words (Regina certificate, lattice -E8)
+a0 b1 a0 b1 a0 b1 a0 b1 a0 b1
+a0 b1 b1 b1 a0 b1 b1 b1 b1 b1
+b1 b1 b1 b1 b1 a0 b1 b1 b1 a0
