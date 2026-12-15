@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Book Lab XR</title>
+<meta name="claude:search" content="A walkable 3D and WebXR course on open book decompositions, in Turkish and English. Step-by-step lessons show the classical open books of the 3-sphere in stereographic projection, what monodromy means, Dehn twists, stabilization, Legendrian surgery versus open books, and tightness versus Stein fillability; draw an arc on a page and carry it once around. A lab tab shows mapping-torus towers for Seifert fibered examples and genus-one pages over the torus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1511;--ink:#e6eee8;--mute:#a5b6ac;--cob:#2f7d60;--pale:#15211b;--line:#2b3d33;--acc:#ff8a6b;--grn:#5fe0a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button,select{min-height:44px;padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--pale);cursor:pointer}
+button.pri{background:var(--cob);border-color:var(--cob);color:#fff}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#0a0d18}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0}
+#ui{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:12px;width:min(360px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(10,13,24,.9);border:1px solid var(--line);border-radius:6px;padding:14px}
+#ui p{margin:6px 0;color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}.top h1{font-size:22px}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.r>*{flex:1 1 auto}
+select{width:100%}
+a{color:#9db4ff}
+.lnav{display:flex;align-items:center;gap:8px;margin-top:10px}.lnav span{flex:1;text-align:center;color:var(--mute);font-size:14px}
+#ltitle{font-size:20px;margin-top:4px}.part{margin:8px 0 0;font-size:13px;font-weight:600;opacity:.85}
+#ltext{color:var(--ink)!important;font-size:15px!important}
+.try{color:var(--grn)!important}
+#prog{width:100%;height:44px;accent-color:#ff8a6b}
+#sl{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+#lap{font-family:Fraunces,Georgia,serif;font-size:19px;margin:8px 0 0}
+#msg{color:var(--acc)!important}
+#ui.min>:not(.top){display:none}
+</style>
+<div id="stage" aria-label="3D scene"></div>
+<div id="ui">
+ <div class="top"><h1>Open Book Lab XR</h1><button id="hide" aria-label="panel">–</button></div>
+ <div class="r" role="tablist"><button id="tabL" role="tab"></button><button id="tabB" role="tab"></button></div>
+ <section id="learnUI">
+  <div class="lnav"><button id="lprev" aria-label="previous">◀</button><span id="lcount"></span><button id="lnext" aria-label="next">▶</button></div>
+  <p id="lpart" class="part"></p><h2 id="ltitle"></h2><p id="ltext"></p><p id="ltry" class="try"></p>
+  <div id="stabUI" hidden><div class="r"><button id="sL" aria-pressed="false">L</button><button id="sP" aria-pressed="false">S₊(L)</button><button id="sM" aria-pressed="false">S₋(L)</button></div>
+  <canvas id="front" width="960" height="540" style="width:100%;display:block;border-radius:4px;margin-top:8px;background:#0f1a15"></canvas><p id="frontCap"></p></div>
+ </section>
+ <section id="labUI"><label for="preset" style="position:absolute;left:-9999px">preset</label><select id="preset"></select><p id="lsub"></p></section>
+ <label id="sl" for="prog"></label><input type="range" id="prog" min="0" max="1000" value="0">
+ <div class="r"><button class="pri" id="play"></button><button id="reset"></button></div>
+ <div class="r"><button id="arcA"></button><button id="arcB"></button><button id="draw" aria-pressed="false"></button></div>
+ <div id="lap"></div><p id="veer"></p>
+ <p id="how"></p>
+ <div class="r"><button id="vr"></button><button id="lang"></button></div>
+ <p id="msg"></p>
+ <p><a id="back" href="lab.html"></a> · <a id="home" href="index.html"></a></p>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const O = window.OBL, TAU = 2 * Math.PI;
+const sup = k => String(k).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+
+// ================= text =================
+const LT = {
+ tr: [
+  ['Binding: kitabın sırtı', 'S³ = R³ ∪ {∞}. Sarı çember binding; burada bir unknot. Bir open book\'ta binding bütün sayfaların ortak sınırıdır, kitabın sırtı gibi.', 'Çemberin etrafında yürü; tek bileşenli, düğümsüz bir çember olduğunu gör.'],
+  ['Sayfalar', 'Bu ilk üç ders tamamen topolojik: bir sayfa ve bir monodromi bir 3-manifold verir; henüz kontakt yapı yok. Sayfalar sınırı binding olan disklerdir ve bir θ ∈ [0, 2π) açısıyla döner. Binding dışındaki her nokta tam olarak bir sayfadadır. Bir sayfa ∞ noktasından geçtiği için sonsuza uzanır; o sayfa çizilmiyor. Görüntü (1/√2, i/√2) noktasından stereografik izdüşüm (yön koruyan) ve yarıçap 4\'ün dışı kesiliyor. Bu dersin sayfaları arg z₁ = θ, binding z₁ = 0.', 'Kaydırıcıyı sürükle: parlak sayfa bütün S³\'ü süpürür ve başladığı yere döner.'],
+  ['Monodromi: bir tur sonra ne olur?', 'Başlangıç sayfasına bir α yayı çiz ve onu sayfaları kesen bir akışla bir tur taşı; binding sabit kalır. Geri döndüğünde yayın vardığı yer φ(α), φ de monodromidir. Disk sayfada φ = id: yay aynen geri gelir.', '"Bir tur" düğmesine bas ya da kaydırıcıyı sürükle; sonra sayfaya kendin çiz.'],
+  ['Kontakt düzlemleri ve uyumluluk', 'Kısım II buradan başlıyor. S³\'teki standart kontakt yapı ξ_std = ker α, α = x₁dy₁ − y₁dx₁ + x₂dy₂ − y₂dx₂ = r₁²dθ₁ + r₂²dθ₂; yeşil diskler kontakt düzlemleri. Bir open book ξ\'yi taşır (uyumludur), eğer ξ = ker α olan bir α için (i) binding üzerinde α > 0 ve (ii) her sayfada dα > 0 ise. Burada sayfalar θ₁ = sabit: sayfada α = r₂²dθ₂ ve dα = 2r₂ dr₂ ∧ dθ₂ > 0; binding z₁ = 0 üzerinde α(∂θ₂) = 1 > 0. Eşdeğer biçim: Reeb alanı R = ∂θ₁ + ∂θ₂ (turuncu Hopf çemberleri) her sayfayı pozitif keser ve binding\'e teğettir. Thurston–Winkelnkemper her open book\'tan böyle bir yapı kurar; Giroux\'ya göre yapı izotopiye kadar tektir ve open book\'u pozitif stabilizasyona kadar belirler.', 'Binding\'e yaklaş: düzlemler binding\'e dik duruyor. Turuncu çemberlerin her sayfayı aynı yönde kestiğini izle; binding\'in kendisi de bir Reeb yörüngesi.'],
+  ['Pozitif Hopf bandı', 'Sayfalar arg z₁ + arg z₂ = θ seviye kümeleri, yani z₁z₂\'nin Milnor lifleri. Binding artık pozitif Hopf halkası, sayfa bir halka (annulus). Kesen yay bir turda sayfanın ortasında bir kez sarılır: φ = τ, çekirdek eğri boyunca sağa dönen (pozitif) Dehn twist. Bu, disk open book\'unun pozitif stabilizasyonu; hâlâ standart tight ξ_std\'yi taşır.', 'Önce kesen yayı, sonra çekirdek çemberi taşı: çekirdek kendi üstüne gider.'],
+  ['Negatif Hopf bandı', 'Sayfalar arg z₁ − arg z₂ = θ seviye kümeleri (z₁z̄₂). Aynı halka, ama φ = τ⁻¹: sola dönen twist. Yay sınırdan sola sapar, yani monodromi right-veering değil. Honda–Kazez–Matić: tight bir yapıyı taşıyan her open book right-veering\'dir; dolayısıyla bu yapı overtwisted. Negatif stabilizasyon her zaman overtwisted yapar.', 'Bir önceki adımla karşılaştır: sarılma yönü ters.'],
+  ['Stabilizasyon ve destabilizasyon', 'Soyut görünüm: kule Σ×[0,1], üst sayfa alta φ ile yapışık (mapping torus). Dikey silindirler yapıştırmadan sonra sınır torusları olur; binding, bu toruslara takılan dolu torusların özleridir. Sayfa iki delikli disk, φ = τ₀τ₁: diskin iki kez pozitif stabilizasyonu. Her stabilizasyon sayfaya bir bant ve bandı bir kez geçen eğri boyunca pozitif bir twist ekler; Giroux\'ya göre kontakt yapı değişmez, hâlâ (S³, ξ_std). Destabilizasyon tersidir: bir twist eğrisi bir bandın eş-çekirdek yayını tam bir kez kesiyorsa bant ve twist birlikte silinir.', 'Yayı bir tur taşı: her deliğin etrafında bir kez sarılır.'],
+  ['Sayfadaki Legendrian düğüm', 'Yeşil eğri iki deliği birlikte çevreliyor. Sayfadaki böyle bir eğri Legendrian olarak gerçeklenebilir ve kontakt çerçevesi sayfa çerçevesine eşit olur. Burada tb = −2: bir kez stabilize edilmiş Legendrian unknot. Legendrian stabilizasyon, open book\'u stabilize edip düğümü yeni banttan geçirmeye karşılık gelir; iki taraf rot = ±1\'i verir.', 'S₊ / S₋ düğmeleriyle paneli değiştir: soldaki sayfa parçası ile sağdaki ön izdüşüm aynı stabilizasyonu gösterir. Yeşil eğri henüz monodromide değil: yay onun etrafında sarılmıyor.'],
+  ['Legendrian cerrahi = pozitif Dehn twist', 'Legendrian (kontakt −1) cerrahi, monodromiye düğüm boyunca pozitif bir twist ekler: φ\' = φ∘τ_L. Burada tb = −2 unknot üzerinde çerçeve tb − 1 = −3: sonuç L(3,1). Monodromi pozitif twistlerin çarpımı olduğundan Lefschetz fibrasyonu bir Stein dolgu verir; yapı Stein doldurulabilir, dolayısıyla tight.', 'Sarılmayı bir önceki adımla karşılaştır: dış sınır etrafında ek bir tur var.'],
+  ['Kontakt (+1) cerrahi = negatif twist', 'Aynı düğümde kontakt (+1) cerrahi: φ\' = φ∘τ_L⁻¹. Eğri dış sınıra paralel olduğundan dış sınırdaki FDTC −1; yay sola sapar ve monodromi right-veering değildir, yapı overtwisted. Stabilize bir düğüm üzerinde (+1) cerrahinin overtwisted verdiği olgunun open book resmi budur.', 'Yayı taşı ve başlangıç noktasında sola sapmayı izle.'],
+  ['Özet: tight, Stein, right-veering', 'Pozitif twistlerin çarpımı ⇒ Stein doldurulabilir ⇒ tight. Tight ⇒ onu taşıyan her φ right-veering; right-veering olmayan bir φ ⇒ overtwisted. Pozitif stabilizasyon yapıyı korur, negatif stabilizasyon overtwisted yapar. Legendrian cerrahi ↔ +twist, kontakt (+1) cerrahi ↔ −twist. Monodromisi pozitif çarpanlara ayrılmayan tight open book\'lar da var: ayrım her zaman kolay değil.', 'Bu sahnede H⁺ ile tekrar dene: yay sağa sapar.'],
+  ['Laboratuvara: genus-bir sayfa', 'Taban T², Euler sayısı −1 olan dairesel demet: Massot\'nun örneği. Sayfa bir delikli torus (karşılıklı kenarlar özdeş), φ = τ∂. Bu yapı düzlemsel değil (Ghiggini–Golla–Plamenevskaya, Cor 1.8) ve sayfanın kendisi genus bir, yani sg = 1. Stenhede (2026) aynı sonucu taban genusu g ≥ 2 olan demetler için de kanıtladı: sg orada da beklenen g değil, 1. Laboratuvar sekmesinde Seifert örnekleri, Etnyre engeli ve diğer torus tabanlı sayfalar var.', 'Kenardan geçen yayı taşı: karşı kenardan girip deliğin etrafında sarılır.']
+ ],
+ en: [
+  ['The binding: the spine of the book', 'S³ = R³ ∪ {∞}. The yellow circle is the binding, here an unknot. In an open book the binding is the common boundary of all pages, like the spine of a book.', 'Walk around it and check that it is a single unknotted circle.'],
+  ['Pages', 'These first three lessons are purely topological: a page and a monodromy give a 3-manifold; there is no contact structure yet. The pages are disks bounded by the binding, turning with an angle θ ∈ [0, 2π). Every point off the binding lies on exactly one page. One page passes through ∞ and runs off to infinity, so it is not drawn.', 'Drag the slider: the bright page sweeps out all of S³ and comes back to where it started.'],
+  ['Monodromy: what happens after one turn?', 'Draw an arc α on the starting page and carry it once around with a flow that crosses the pages, keeping the binding fixed. Where the arc lands when it comes back is φ(α), and φ is the monodromy. For the disk page φ = id: the arc comes back unchanged.', 'Press "One turn" or drag the slider; then draw on the page yourself.'],
+  ['Contact planes and compatibility', 'Part II starts here. The standard contact structure on S³ is ξ_std = ker α, α = x₁dy₁ − y₁dx₁ + x₂dy₂ − y₂dx₂ = r₁²dθ₁ + r₂²dθ₂; the green discs are the contact planes. An open book supports ξ (is compatible with it) if for some α with ξ = ker α (i) α > 0 on the binding and (ii) dα > 0 on every page. Here the pages are θ₁ = const: on a page α = r₂²dθ₂ and dα = 2r₂ dr₂ ∧ dθ₂ > 0; on the binding z₁ = 0, α(∂θ₂) = 1 > 0. Equivalently: the Reeb field R = ∂θ₁ + ∂θ₂ (orange Hopf circles) crosses every page positively and is tangent to the binding. Thurston–Winkelnkemper build such a structure from every open book; by Giroux it is unique up to isotopy and determines the open book up to positive stabilization.', 'Walk up to the binding: the planes stand perpendicular to it. Watch the orange circles cross every page in the same direction; the binding itself is a Reeb orbit.'],
+  ['The positive Hopf band', 'The pages are the level sets arg z₁ + arg z₂ = θ, the Milnor fibres of z₁z₂. The binding is now the positive Hopf link and the page is an annulus. A spanning arc wraps once around the middle of the page in one turn: φ = τ, a right-handed (positive) Dehn twist along the core. This is the positive stabilization of the disk open book; it still supports the standard tight ξ_std.', 'Carry the spanning arc, then the core circle: the core goes to itself.'],
+  ['The negative Hopf band', 'The pages are the level sets arg z₁ − arg z₂ = θ (z₁z̄₂). The same annulus, but φ = τ⁻¹, a left-handed twist. The arc veers left at the boundary, so the monodromy is not right-veering. Honda–Kazez–Matić: every open book supporting a tight structure is right-veering, so this structure is overtwisted. Negative stabilization always gives an overtwisted structure.', 'Compare with the previous step: the wrapping goes the other way.'],
+  ['Stabilization and destabilization', 'Abstract view: the tower is Σ×[0,1] with the top page glued to the bottom by φ (the mapping torus). After the gluing the vertical cylinders become boundary tori; the binding is the cores of the solid tori glued into them. The page is a disk with two holes and φ = τ₀τ₁: the disk stabilized positively twice. Each stabilization adds a band to the page and a positive twist along a curve that crosses the band once; by Giroux the contact structure does not change, it is still (S³, ξ_std). Destabilization is the reverse: if a twist curve meets the cocore arc of a band exactly once, the band and the twist can be removed together.', 'Carry the arc one turn: it wraps once around each hole.'],
+  ['A Legendrian knot on the page', 'The green curve encircles both holes. A curve on a page can be realised as a Legendrian knot whose contact framing equals the page framing. Here tb = −2: a once-stabilized Legendrian unknot. Legendrian stabilization corresponds to stabilizing the open book and running the knot over the new band; the two sides give rot = ±1.', 'Switch the panel with S₊ / S₋: the page piece on the left and the front on the right show the same stabilization. The green curve is not part of the monodromy yet: the arc does not wrap around it.'],
+  ['Legendrian surgery = positive Dehn twist', 'Legendrian (contact −1) surgery adds a positive twist along the knot to the monodromy: φ\' = φ∘τ_L. Here the framing on the tb = −2 unknot is tb − 1 = −3, giving L(3,1). Since the monodromy is a product of positive twists, the Lefschetz fibration gives a Stein filling; the structure is Stein fillable, hence tight.', 'Compare the wrapping with the previous step: there is one extra turn around the outer boundary.'],
+  ['Contact (+1) surgery = negative twist', 'Contact (+1) surgery on the same knot: φ\' = φ∘τ_L⁻¹. The curve is parallel to the outer boundary, so the FDTC there is −1; the arc veers left and the monodromy is not right-veering, so the structure is overtwisted. This is the open book picture of the fact that (+1) surgery on a stabilized knot is overtwisted.', 'Carry the arc and watch it veer left at its starting point.'],
+  ['Summary: tight, Stein, right-veering', 'Product of positive twists ⇒ Stein fillable ⇒ tight. Tight ⇒ every supporting φ is right-veering; a φ that is not right-veering ⇒ overtwisted. Positive stabilization keeps the structure; negative stabilization makes it overtwisted. Legendrian surgery ↔ +twist, contact (+1) surgery ↔ −twist. Some tight open books have monodromies with no positive factorization, so the line is not always easy to draw.', 'Try again with H⁺ in this scene: the arc veers right.'],
+  ['On to the lab: a genus-one page', 'The circle bundle with Euler number −1 over T²: Massot\'s example. The page is a once-punctured torus (opposite sides identified) and φ = τ∂. This structure is not planar (Ghiggini–Golla–Plamenevskaya, Cor 1.8) and the page itself has genus one, so sg = 1. Stenhede (2026) proved the same for bundles over bases of genus g ≥ 2: there too sg is 1, not the expected g. The lab tab has the Seifert examples, the Etnyre obstruction and more torus-base pages.', 'Carry the arc that crosses the side: it re-enters from the opposite side and wraps around the hole.']
+ ]
+};
+const T = {
+ tr: { reeb: 'Reeb = Hopf akışı', btube: 'sınır torusu (dolgunun özü = binding)', lapMax: 'En çok üç tur gösteriliyor; baştan başlamak için Sıfırla.', partI: 'Kısım I · Topolojik open book: binding, sayfa, monodromi', partII: 'Kısım II · Kontakt yapıyı taşıyan open book', home: 'Open Book Lab ana sayfa', arcBad: 'Geçerli bir yay değil (bir sınırdan başlayıp bir sınırda bitmeli, deliklerden geçmemeli, kendini kesmemeli).', arcStart: 'Bir sınırdan başla: dış çembere ya da bir deliğin kenarına yakın bas.', tabL: 'Öğren', tabB: 'Laboratuvar', play: 'Bir tur', pause: 'Durdur', reset: 'Sıfırla', draw: 'Sayfaya çiz', lang: 'English', back: '← Araştırma laboratuvarı',
+  arcA: { disk: 'Çap yayı', ann: 'Kesen yay', tower: 'Yay A' }, arcB: { disk: 'Çember', ann: 'Çekirdek çember', tower: 'Yay B' },
+  prog: 'Akış zamanı u: sayfa açısı θ₀ + 2πu', vr: 'VR\'a gir', vrNo: 'Bu tarayıcıda VR yok', vrExit: 'VR\'dan çık', vrErr: 'VR burada başlatılamadı. Bu görüntüleyici WebXR\'ı engelliyor olabilir; aynı dosyaları GitHub Pages\'tan kulaklıkta aç.',
+  how: 'Masaüstü: sürükle ve döndür, WASD ile yürü. "Sayfaya çiz"e basıp parlak başlangıç sayfasında sürükle. VR: sol çubukla yürü, sağ çubukla dön, tetikle panel düğmelerine bas ya da sayfaya çiz.',
+  lap: k => k === 0 ? 'Tur 0: α' : `Tur ${k}: φ${k > 1 ? sup(k) : ''}(α)`, count: (a, b) => `Ders ${a} / ${b}`,
+  veer: { right: 'Bu temsilcide φ(α) başlangıçta sağa sapıyor; pozitif twistlerin resmi. Right-veering, ekrandaki ilk sapma değil izotopi sınıfları için tanımlı bir özelliktir.', left: 'Bu temsilcide φ(α) başlangıçta sola sapıyor: sınıra paralel negatif twist monodromiyi right-veering olmaktan çıkarır ⇒ overtwisted (Honda–Kazez–Matić).', none: 'φ = id: yay olduğu yere döner.' },
+  P: ['e₀ = −4, (1/2)⁴: düzlemsel', 'e₀ = −4, karışık bacaklar', 'e₀ = −3, (2/3)⁴: Etnyre engeli', 'e₀ = −3, (1/2)⁴', 'e₀ = −2, (1/3)⁴', 'Poincaré küresi', 'L(5,1)', 'T², Euler −1 (Massot)', 'T², Euler −3, Boothby–Wang', 'T², tek sınır, φ = τ∂³'],
+  custom: 'Laboratuvardaki son girdi', lsub: 'Kule = mapping torus: üst sayfa alta φ ile yapışık. Bir tur sonunda yay φ(α) olarak altta belirir.',
+  planar: 'sg = 0: düzlemsel open book (Gay–Mark tipi)', lat: 'sg ≥ 1: Q_X diyagonal kafese gömülmüyor (Etnyre)', open: 'Engel yok, düzlemsel inşa yok: açık bölge', neg: 'Negatif tanımlı değil', noSt: 'Bu diyagramdan Stein yapı çıkmıyor',
+  h1: '|H₁|', stein: 'Stein yapı', bnd: 'sınır bileşeni', tw: 'pozitif twist', fdtc: 'FDTC', outer: 'dış', rv: 'Tüm twistler pozitif: right-veering.',
+  torus: [['Taban T², Euler −1: Massot\'nun örneği.', 'Sayfa: genus 1, 1 sınır; φ = τ∂.', 'GGP Cor 1.8: düzlemsel değil ⇒ sg = 1.', 'FDTC = 1. Duvar renkleri özdeşleşen kenarları gösterir.'],
+           ['Taban T², Euler −3: Boothby–Wang yapısı.', 'Sayfa: genus 1, 3 sınır; φ = τ_δ0 τ_δ1 τ_δ2.', 'GGP Cor 1.8 ⇒ sg = 1; Stenhede Sonuç C.', 'Her sınırda FDTC = 1.'],
+           ['Sayfa: genus 1, tek sınır; φ = τ∂³.', 'Stenhede (2026), Sonuç B: sg = 1.', 'FDTC = 3. Teorem A\'nın kapsamı: taban genus ≥ 1,', 'en çok bir istisnai lif, t(ξ) = −1.']],
+  graphR: ['Gay–Mark sayfası kurulamıyor; bu tek başına başka bir düzlemsel sayfayı dışlamaz. Ortadaki yapı Stein dolgunun plumbing grafı.', 'Kırmızı tepe Gay–Mark koşulunu bozuyor.', 'Sayısal kanıtlar için hesap laboratuvarına dön.'],
+  glue: 'φ ile yapıştırma', binding: 'binding', start: 'başlangıç sayfası',
+  st: { pageT: 'Sayfada L', frontT: 'Ön izdüşüm (x, z)', hole: 'yeni delik', band: 'yeni bant', none: 'L: stabilize edilmemiş', plus: 'Bant L\'nin solunda ⇒ S₊(L)', minus: 'Bant L\'nin sağında ⇒ S₋(L)',
+    cap: 'Sol: sayfada L\'nin bir parçası, L sola yönlü; bant L\'nin soluna (alta) takılırsa S₊(L), sağına (üste) takılırsa S₋(L) (Etnyre 2004, Şekil 1). Sağ: ön izdüşüm; S₊ aşağı inen, S₋ yukarı çıkan bir zigzag ekler. Değerler çizimden sayılır: tb = writhe − ½·cusp, rot = ½(aşağı cusp − yukarı cusp). Düğümün yönü ters çevrilirse rot işaret değiştirir.',
+    down: 'aşağı', up: 'yukarı' },
+  pB: { sL: 'L', sP: 'S₊(L)', sM: 'S₋(L)', lprev: '◀ ders', lnext: 'ders ▶', prev: '◀ örnek', next: 'örnek ▶', play: 'Bir tur', reset: 'Sıfırla', arcA: 'Yay A', arcB: 'Yay B', draw: 'Çiz', mode: 'Sekme', lang: 'EN' } },
+ en: { reeb: 'Reeb = Hopf flow', btube: 'boundary torus (filled core = binding)', lapMax: 'At most three turns are shown; press Reset to start again.', partI: 'Part I · Topological open books: binding, page, monodromy', partII: 'Part II · Open books supporting a contact structure', home: 'Open Book Lab home', arcBad: 'Not a valid arc (it must start and end on the boundary, avoid the holes and not cross itself).', arcStart: 'Start on the boundary: press near the outer circle or the edge of a hole.', tabL: 'Learn', tabB: 'Lab', play: 'One turn', pause: 'Pause', reset: 'Reset', draw: 'Draw on page', lang: 'Türkçe', back: '← Research laboratory',
+  arcA: { disk: 'Diameter arc', ann: 'Spanning arc', tower: 'Arc A' }, arcB: { disk: 'Circle', ann: 'Core circle', tower: 'Arc B' },
+  prog: 'Flow time u: page angle θ₀ + 2πu', vr: 'Enter VR', vrNo: 'VR not available in this browser', vrExit: 'Exit VR', vrErr: 'VR could not start here. This viewer may block WebXR; open the same files from GitHub Pages on your headset.',
+  how: 'Desktop: drag to orbit, WASD to walk. Press "Draw on page" and drag on the bright starting page. VR: left stick to walk, right stick to turn, trigger on panel buttons or on the page to draw.',
+  lap: k => k === 0 ? 'Turn 0: α' : `Turn ${k}: φ${k > 1 ? sup(k) : ''}(α)`, count: (a, b) => `Lesson ${a} / ${b}`,
+  veer: { right: 'In this representative φ(α) veers right at the start; a picture of positive twists. Right-veering is a property of isotopy classes, not of the first deviation on screen.', left: 'In this representative φ(α) veers left at the start: a negative twist parallel to the boundary makes the monodromy not right-veering ⇒ overtwisted (Honda–Kazez–Matić).', none: 'φ = id: the arc comes back where it was.' },
+  P: ['e₀ = −4, (1/2)⁴: planar', 'e₀ = −4, mixed legs', 'e₀ = −3, (2/3)⁴: Etnyre obstruction', 'e₀ = −3, (1/2)⁴', 'e₀ = −2, (1/3)⁴', 'Poincaré sphere', 'L(5,1)', 'T², Euler −1 (Massot)', 'T², Euler −3, Boothby–Wang', 'T², one boundary, φ = τ∂³'],
+  custom: 'Last input from the lab', lsub: 'Tower = mapping torus: the top page is glued to the bottom by φ. After one turn the arc appears below as φ(α).',
+  planar: 'sg = 0: planar open book (Gay–Mark type)', lat: 'sg ≥ 1: Q_X does not embed in a diagonal lattice (Etnyre)', open: 'No obstruction, no planar construction: open region', neg: 'Not negative definite', noSt: 'This diagram gives no Stein structure',
+  h1: '|H₁|', stein: 'Stein structures', bnd: 'boundary components', tw: 'positive twists', fdtc: 'FDTC', outer: 'outer', rv: 'All twists positive: right-veering.',
+  torus: [['Base T², Euler number −1: Massot\'s example.', 'Page: genus 1, one boundary; φ = τ∂.', 'GGP Cor 1.8: not planar ⇒ sg = 1.', 'FDTC = 1. Wall colours show the identified sides.'],
+          ['Base T², Euler number −3: Boothby–Wang structure.', 'Page: genus 1, 3 boundary components; φ = τ_δ0 τ_δ1 τ_δ2.', 'GGP Cor 1.8 ⇒ sg = 1; Stenhede Cor. C.', 'FDTC = 1 at each boundary.'],
+          ['Page: genus 1, one boundary; φ = τ∂³.', 'Stenhede (2026), Corollary B: sg = 1.', 'FDTC = 3. Setting of Theorem A: base genus ≥ 1,', 'at most one exceptional fiber, t(ξ) = −1.']],
+  graphR: ['The Gay–Mark page cannot be built; that alone does not rule out another planar page. The structure in the middle is the plumbing graph of the Stein filling.', 'The red vertex breaks the Gay–Mark condition.', 'See the computation lab for the evidence.'],
+  glue: 'glued by φ', binding: 'binding', start: 'starting page',
+  st: { pageT: 'L on the page', frontT: 'Front projection (x, z)', hole: 'new hole', band: 'new band', none: 'L: not stabilized', plus: 'Band on the left of L ⇒ S₊(L)', minus: 'Band on the right of L ⇒ S₋(L)',
+    cap: 'Left: a piece of L on the page, with L pointing left; a band attached on the left of L (below) gives S₊(L), on the right (above) gives S₋(L) (Etnyre 2004, Figure 1). Right: the front projection; S₊ adds a downward zigzag, S₋ an upward one. The numbers are counted from the drawing: tb = writhe − ½·cusps, rot = ½(down cusps − up cusps). Reversing the orientation of the knot flips the sign of rot.',
+    down: 'down', up: 'up' },
+  pB: { sL: 'L', sP: 'S₊(L)', sM: 'S₋(L)', lprev: '◀ lesson', lnext: 'lesson ▶', prev: '◀ example', next: 'example ▶', play: 'One turn', reset: 'Reset', arcA: 'Arc A', arcB: 'Arc B', draw: 'Draw', mode: 'Tab', lang: 'TR' } }
+};
+let LANG = 'tr'; try { const s = localStorage.getItem('oblab-lang'); if (s === 'en' || s === 'tr') LANG = s; } catch (e) {}
+const t = (k, ...a) => { const v = T[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ================= lessons and presets =================
+const disk2 = extra => ({ shape: 'disk', pob: { holes: [{}, {}], curves: [{ set: [0] }, { set: [1] }].concat(extra || []) } });
+const torusSpec = (d, n) => ({ shape: 'torus', pob: { holes: Array.from({ length: d }, () => ({})), curves: Array.from({ length: d }, (_, i) => ({ set: [i] })).concat(Array.from({ length: n - 1 }, () => ({ set: [0] }))) } });
+const LESSONS = [
+  { s3: 'disk', veer: 'none' }, { s3: 'disk', veer: 'none' }, { s3: 'disk', veer: 'none' }, { s3: 'disk', veer: 'none', planes: true }, { s3: 'hp', veer: 'right' }, { s3: 'hm', veer: 'left' },
+  { tw: disk2(), veer: 'right' }, { tw: disk2([{ set: [0, 1], knot: true }]), veer: 'right', arc: 'B' }, { tw: disk2([{ set: [0, 1] }]), veer: 'right' },
+  { tw: disk2([{ set: [0, 1], sign: -1 }]), veer: 'left' }, { s3: 'hp', veer: 'right' }, { tw: torusSpec(1, 1), veer: 'right' }
+];
+const PRESETS = [
+  { e0: -4, rs: ['1/2', '1/2', '1/2', '1/2'] }, { e0: -4, rs: ['1/2', '2/3', '1/3', '3/5'] }, { e0: -3, rs: ['2/3', '2/3', '2/3', '2/3'] },
+  { e0: -3, rs: ['1/2', '1/2', '1/2', '1/2'] }, { e0: -2, rs: ['1/3', '1/3', '1/3', '1/3'] }, { e0: -2, rs: ['1/2', '2/3', '4/5'] }, { e0: -5, rs: [] },
+  { torus: 0, spec: torusSpec(1, 1) }, { torus: 1, spec: torusSpec(3, 1) }, { torus: 2, spec: torusSpec(1, 3) }
+];
+let custom = null; try { const s = JSON.parse(localStorage.getItem('oblab-v0') || 'null'); if (s && Number.isFinite(s.e0) && Array.isArray(s.rs)) custom = s; } catch (e) {}
+
+function textFallback(why) {
+  const ui = $('ui'), e = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]); const L = (LT[LANG] || LT.tr).map(r => r.map(e));
+  const head = LANG === 'en' ? 'The 3D view could not start (' + why + '). The lessons are shown as text.' : '3B görünüm açılamadı (' + why + '). Dersler metin olarak gösteriliyor.';
+  ui.style.overflowY = 'auto'; ui.style.maxHeight = '100vh';
+  ui.innerHTML = `<div class="top"><h1>Open Book Lab XR</h1></div><p id="msg">${head}</p>` + L.map((x, i) => `<p class="part">${i < 3 ? (LANG === 'en' ? 'Part I' : 'Kısım I') : (LANG === 'en' ? 'Part II' : 'Kısım II')} · ${i + 1}/${L.length}</p><h2 style="font-size:19px">${x[0]}</h2><p>${x[1]}</p><p class="try">→ ${x[2]}</p>`).join('') + `<p><a href="lab.html">${LANG === 'en' ? '← Research laboratory' : '← Araştırma laboratuvarı'}</a> · <a href="index.html">Open Book Lab</a></p>`;
+}
+if (!window.THREE) { textFallback('three.js'); throw new Error('no three'); }
+
+// ================= renderer and scene =================
+const stage = $('stage');
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (err) { textFallback('WebGL'); throw err; }
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.xr.enabled = true; stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0d18); scene.fog = new THREE.Fog(0x0a0d18, 10, 24);
+const camera = new THREE.PerspectiveCamera(60, stage.clientWidth / stage.clientHeight, 0.03, 80);
+camera.position.set(0.6, 1.8, 5);
+const dolly = new THREE.Group(); dolly.add(camera); scene.add(dolly);
+scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x10142a, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(3, 6, 4); scene.add(sun);
+const controls = new THREE.OrbitControls(camera, renderer.domElement); controls.target.set(0, 1.3, 0); controls.enableDamping = true; controls.maxDistance = 16; controls.update();
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x070a16, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const grid = new THREE.PolarGridHelper(14, 16, 14, 64, 0x1c2550, 0x161d40); grid.position.y = 0.002; scene.add(grid);
+const COL = { cob: 0x4f74ff, curve: 0x7d9bff, neg: 0xff9a3c, acc: 0xff5c7f, ink: 0xf2f4ff, bind: 0xffc24b, grn: 0x5fe0a8 };
+
+class Poly extends THREE.Curve { constructor(p) { super(); this.p = p; } getPoint(u, v = new THREE.Vector3()) { const n = this.p.length - 1, f = u * n, i = Math.min(n - 1, Math.floor(f)), s = f - i; return v.copy(this.p[i]).lerp(this.p[i + 1], s); } }
+function mat(color, op, emi) { return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: emi == null ? 0.45 : emi, roughness: 0.5, transparent: op < 1, opacity: op }); }
+function tube(pts, r, color, op) { const g = new THREE.Group(); let run = []; const flush = () => { if (run.length > 1) g.add(new THREE.Mesh(new THREE.TubeGeometry(new Poly(run), Math.min(2400, run.length * 3), r, 6, false), mat(color, op))); run = []; }; pts.forEach(p => p ? run.push(p) : flush()); flush(); return g; }
+function textCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; return tx; }
+function label(text, color, size) {
+  const m = document.createElement('canvas').getContext('2d'); m.font = '600 46px Inter, sans-serif'; const cw = Math.max(96, Math.ceil(m.measureText(text).width) + 24);
+  const tx = textCanvas(cw, 96, (x, w, h) => { x.font = '600 46px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color; x.fillText(text, w / 2, h / 2); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false })); s.scale.set(size * cw / 96, size, 1); return s;
+}
+function clear(g) { while (g.children.length) { const c = g.children.pop(); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } }
+const world = new THREE.Group(), dyn = new THREE.Group(); scene.add(world, dyn);
+
+// ================= state =================
+const st = { stab: 'plus', mode: 'learn', lesson: 0, preset: custom ? -1 : 0, u: 0, lap: 0, playing: false, draw: false, view: null };
+
+// ================= S³ view: classical open books in stereographic projection =================
+const S2 = Math.SQRT1_2, LSC = 0.72, LC = new THREE.Vector3(0, 1.55, 0), CLIP = 4.0;
+const gfun = e => { const x = Math.min(1, Math.max(0, (e - 0.32) / (1.25 - 0.32))); return x * x * (3 - 2 * x); };
+function s3pt(ex, eta, p, th) {
+  if (ex === 'disk') return [Math.cos(eta) * Math.cos(th), Math.cos(eta) * Math.sin(th), Math.sin(eta) * Math.cos(p), Math.sin(eta) * Math.sin(p)];
+  const b = ex === 'hp' ? th - p : p - th;
+  return [Math.cos(eta) * Math.cos(p), Math.cos(eta) * Math.sin(p), Math.sin(eta) * Math.cos(b), Math.sin(eta) * Math.sin(b)];
+}
+// stereographic projection from (z1,z2) = (1/√2, i/√2); orientation preserving (checked numerically)
+function toWorld(x) {
+  const d = 1 - S2 * (x[0] + x[3]); if (d < 1e-6) return null;
+  const a = x[1] / d, b = x[2] / d, c = S2 * (x[0] - x[3]) / d;
+  if (a * a + b * b + c * c > CLIP * CLIP) return null;
+  return new THREE.Vector3(LC.x + c * LSC, LC.y + b * LSC, LC.z - a * LSC);
+}
+function S3View(ex, opts) {
+  const th0 = { disk: Math.PI, hp: -Math.PI / 2, hm: Math.PI / 2 }[ex], ann = ex !== 'disk', NI = 30, NJ = 112;
+  const pos = (eta, p, u, k) => toWorld(s3pt(ex, eta, ann ? p + TAU * (k + u) * gfun(eta) : p, th0 + TAU * u));
+  let arc = [], startMesh = null, movMesh = null, sweep = null, arcG = null;
+  function pageGeom(th) {
+    const P = new Float32Array(NI * NJ * 3), UV = new Float32Array(NI * NJ * 2), ok = new Uint8Array(NI * NJ);
+    for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) {
+      const eta = (Math.PI / 2) * i / (NI - 1), p = TAU * j / (NJ - 1), w = toWorld(s3pt(ex, eta, p, th)), q = i * NJ + j;
+      if (w) { P.set([w.x, w.y, w.z], q * 3); ok[q] = 1; } UV.set([i / (NI - 1), j / (NJ - 1)], q * 2);
+    }
+    const idx = []; for (let i = 0; i < NI - 1; i++) for (let j = 0; j < NJ - 1; j++) { const a = i * NJ + j, b = a + 1, c = a + NJ, d = c + 1; if (ok[a] && ok[b] && ok[c] && ok[d]) idx.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function densify(pts, u, k) { // adaptive in page coordinates so the 3D image is smooth
+    const out = [], f = z => pos(z[0], z[1], u, k);
+    const rec = (a, b, fa, fb, d) => { if (d > 9 || (fa && fb && fa.distanceTo(fb) < 0.025) || (!fa && !fb && d > 4)) { out.push(a); return; } const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], fm = f(m); rec(a, m, fa, fm, d + 1); rec(m, b, fm, fb, d + 1); };
+    for (let i = 0; i < pts.length - 1; i++) rec(pts[i], pts[i + 1], f(pts[i]), f(pts[i + 1]), 0);
+    out.push(pts[pts.length - 1]); return out;
+  }
+  return {
+    kind: 's3', ex,
+    build() {
+      clear(world);
+      const bind = fn => { const pts = []; for (let i = 0; i <= 256; i++) pts.push(toWorld(fn(TAU * i / 256))); world.add(tube(pts, 0.028, COL.bind, 1)); };
+      bind(b => [0, 0, Math.cos(b), Math.sin(b)]); if (ann) bind(a => [Math.cos(a), Math.sin(a), 0, 0]);
+      for (let k = 1; k < 8; k++) { if (k === 4) continue; world.add(new THREE.Mesh(pageGeom(th0 + TAU * k / 8), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.6 + 0.04 * Math.sin(k), 0.7, 0.62), transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }))); }
+      if (opts && opts.planes) {
+        // contact planes of ξ_std: the complex line orthogonal to p, spanned by v1, v2 (both ⟂ p and ⟂ ip); pushed forward by the projection
+        const disc = new THREE.CircleGeometry(0.062, 20), matP = new THREE.MeshBasicMaterial({ color: 0x8fe3c0, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }), Z = new THREE.Vector3(0, 0, 1);
+        for (const th of [th0, th0 + TAU / 3, th0 + 2 * TAU / 3]) for (const eta of [0.3, 0.62, 0.94, 1.22, 1.45]) for (let j = 0; j < 10; j++) {
+          const pp = s3pt('disk', eta, TAU * (j + 0.5 * (th !== th0)) / 10, th), w0 = toWorld(pp); if (!w0) continue;
+          const [x1, y1, x2, y2] = pp, push = v => { const q = pp.map((c, i) => c + 1e-3 * v[i]), nq = Math.hypot(...q), w = toWorld(q.map(c => c / nq)); return w ? w.sub(w0) : null; };
+          const a = push([-x2, y2, x1, -y1]), b = push([-y2, -x2, y1, x1]); if (!a || !b) continue;
+          const m = new THREE.Mesh(disc, matP); m.position.copy(w0); m.quaternion.setFromUnitVectors(Z, new THREE.Vector3().crossVectors(a, b).normalize()); world.add(m);
+        }
+        // Reeb orbits of α = Hopf circles t ↦ e^{it}(z1, z2): they cross every page arg z1 = θ once
+        for (const [eta, p0] of [[0.45, 0.4], [0.8, 2.0], [1.1, 3.7], [0.62, 5.1]]) {
+          let seg = []; const flush = () => { if (seg.length > 1) world.add(tube(seg, 0.012, 0xff5e3a, 0.95)); seg = []; };
+          for (let i = 0; i <= 240; i++) { const tt = TAU * i / 240, w = toWorld(s3pt('disk', eta, p0 + tt, th0 + tt)); if (w) seg.push(w); else flush(); } flush();
+        }
+        const rp = toWorld(s3pt('disk', 0.8, 2.0, th0)); if (rp) { const l = label(t('reeb'), '#ff7a5c', 0.14); l.position.copy(rp).add(new THREE.Vector3(0, 0.2, 0)); world.add(l); }
+      }
+      startMesh = new THREE.Mesh(pageGeom(th0), new THREE.MeshStandardMaterial({ color: COL.cob, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false })); world.add(startMesh);
+      const bp = toWorld([0, 0, 1, 0]); if (bp) { const l = label(t('binding'), '#ffd27a', 0.16); l.position.copy(bp).add(new THREE.Vector3(0, 0.2, 0)); world.add(l); }
+      const sp = toWorld(s3pt(ex, Math.PI / 4, 0, th0)); if (sp) { const l = label(t('start'), '#9db4ff', 0.15); l.position.copy(sp).add(new THREE.Vector3(0, 0.22, 0)); world.add(l); }
+      this.preset('A');
+    },
+    preset(w) {
+      let p0 = 0, best = -1e9; for (let j = 0; j < 32; j++) { const p = TAU * j / 32, q = toWorld(s3pt(ex, ann ? Math.PI / 4 : 0.9, p, th0)); if (q && q.z > best) { best = q.z; p0 = p; } }
+      if (ex === 'disk') arc = w === 'A' ? [[Math.PI / 2, p0], [0, p0], [0, p0 + Math.PI], [Math.PI / 2, p0 + Math.PI]] : Array.from({ length: 65 }, (_, i) => [0.6, TAU * i / 64]);
+      else arc = w === 'A' ? [[0, p0], [Math.PI / 2, p0]] : Array.from({ length: 65 }, (_, i) => [Math.PI / 4, TAU * i / 64]);
+      this.rebuild();
+    },
+    rebuild() {
+      clear(dyn); sweep = null; if (arc.length < 2) return;
+      const k = st.lap, base = densify(arc, 1, k);
+      dyn.add(tube(densify(arc, 0, 0).map(z => pos(z[0], z[1], 0, 0)), 0.012, COL.ink, k ? 0.4 : 1));
+      if (k) dyn.add(tube(densify(arc, 0, k).map(z => pos(z[0], z[1], 0, k)), 0.016, COL.acc, 1));
+      const NS = 72, M = base.length, P = new Float32Array(M * (NS + 1) * 3), ok = new Uint8Array(M * (NS + 1));
+      for (let j = 0; j <= NS; j++) base.forEach((z, i) => { const w = pos(z[0], z[1], j / NS, k), q = j * M + i; if (w) { P.set([w.x, w.y, w.z], q * 3); ok[q] = 1; } });
+      const idx = [], offs = [0]; for (let j = 0; j < NS; j++) { for (let i = 0; i < M - 1; i++) { const a = j * M + i, b = a + 1, c = a + M, d = c + 1; if (ok[a] && ok[b] && ok[c] && ok[d]) idx.push(a, c, b, b, c, d); } offs.push(idx.length); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(idx);
+      sweep = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: k ? COL.acc : 0xbfc8ff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })); sweep.userData = { offs, NS }; dyn.add(sweep);
+      movMesh = new THREE.Mesh(pageGeom(th0), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })); dyn.add(movMesh);
+      arcG = new THREE.Group(); dyn.add(arcG);
+      const s0 = pos(arc[0][0], arc[0][1], 0, 0); if (s0) { const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 8), mat(COL.ink, 1)); dot.position.copy(s0); dyn.add(dot); }
+      this.setU(st.u);
+    },
+    setU(u) {
+      if (!sweep) return; const k = st.lap;
+      sweep.geometry.setDrawRange(0, sweep.userData.offs[Math.round(u * sweep.userData.NS)]);
+      movMesh.geometry.dispose(); movMesh.geometry = pageGeom(th0 + TAU * u); movMesh.visible = u > 0.002 && u < 0.998;
+      clear(arcG); if (u > 0.002 && u < 0.998) arcG.add(tube(densify(arc, u, k).map(z => pos(z[0], z[1], u, k)), 0.014, k ? COL.acc : COL.ink, 1));
+    },
+    pickStart(r) { const h = r.intersectObject(startMesh)[0]; if (!h || !h.uv) return false; arc = [[h.uv.x * Math.PI / 2, h.uv.y * TAU]]; clear(dyn); return true; },
+    pickMove(r) {
+      const h = r.intersectObject(startMesh)[0]; if (!h || !h.uv) return;
+      let p = h.uv.y * TAU; const l = arc[arc.length - 1]; while (p - l[1] > Math.PI) p -= TAU; while (l[1] - p > Math.PI) p += TAU;
+      const z = [h.uv.x * Math.PI / 2, p]; if (Math.hypot(z[0] - l[0], z[1] - l[1]) > 0.03) { arc.push(z); clear(dyn); dyn.add(tube(densify(arc, 0, 0).map(q => pos(q[0], q[1], 0, 0)), 0.014, COL.ink, 1)); }
+    },
+    labels: () => ({ A: t('arcA')[ann ? 'ann' : 'disk'], B: t('arcB')[ann ? 'ann' : 'disk'] })
+  };
+}
+
+// ================= tower view: abstract page × [0,1], top glued to bottom by φ =================
+const RS = 1.5, Y0 = 0.25, HH = 2.2;
+const W = (x, y, h) => new THREE.Vector3(x * RS, Y0 + h * HH, -y * RS);
+function TowerView(spec) {
+  const G = O.pageGeometry(spec.pob), torus = spec.shape === 'torus';
+  let alpha = [], curtains = [], slice = null, sliceArc = null;
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -Y0), hit = new THREE.Vector3();
+  function pagePoint(r) {
+    if (!r.ray.intersectPlane(plane, hit)) return null; const x = hit.x / RS, y = -hit.z / RS;
+    if (torus) { if (Math.abs(x) > 1.05 || Math.abs(y) > 1.05) return null; return [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))]; }
+    return Math.hypot(x, y) > 1.15 ? null : [x, y];
+  }
+  // boundary of the page: the holes, and the outer circle unless the page is a torus (square with sides identified)
+  const holeSnap = (z, tol) => { let b = null; for (let j = 0; j < G.H; j++) { const dx = z[0] - G.hx(j), dy = z[1], d = Math.hypot(dx, dy), g = Math.abs(d - G.rh); if (g <= tol && (!b || g < b.gap)) b = { gap: g, z: d ? [G.hx(j) + dx / d * G.rh, dy / d * G.rh] : [G.hx(j) + G.rh, 0] }; } return b; };
+  const snapB = (z, tol) => torus ? holeSnap(z, tol) : O.snapBoundary(G, z, tol);
+  const inPage = z => torus ? (Math.abs(z[0]) < 1 && Math.abs(z[1]) < 1 && [...Array(G.H).keys()].every(j => Math.hypot(z[0] - G.hx(j), z[1]) > G.rh)) : O.inSurface(G, z);
+  const holeHit = (a, b, t0) => { let best = null; const dx = b[0] - a[0], dy = b[1] - a[1], A = dx * dx + dy * dy; if (!A) return null;
+    for (let j = 0; j < G.H; j++) { const fx = a[0] - G.hx(j), fy = a[1], B = 2 * (fx * dx + fy * dy), C = fx * fx + fy * fy - G.rh * G.rh, D = B * B - 4 * A * C; if (D < 0) continue;
+      for (const sg of [-1, 1]) { const tt = (-B + sg * Math.sqrt(D)) / (2 * A); if (tt > t0 && tt <= 1 && (!best || tt < best.t)) best = { t: tt, z: [a[0] + tt * dx, a[1] + tt * dy] }; } }
+    return best; };
+  const hitB = (a, b, t0) => torus ? holeHit(a, b, t0) : O.boundaryHit(G, a, b, t0);
+  let drawDone = false;
+  function shape() {
+    const sh = new THREE.Shape(); if (torus) { sh.moveTo(-RS, -RS); sh.lineTo(RS, -RS); sh.lineTo(RS, RS); sh.lineTo(-RS, RS); sh.lineTo(-RS, -RS); } else sh.absarc(0, 0, RS, 0, TAU, false);
+    for (let j = 0; j < G.H; j++) { const hp = new THREE.Path(); hp.absarc(G.hx(j) * RS, 0, G.rh * RS, 0, TAU, true); sh.holes.push(hp); }
+    return sh;
+  }
+  const arcAt = k => alpha.map(pl => k ? O.imageArc(G, pl, k, 0.012) : pl);
+  return {
+    kind: 'tower', G,
+    build() {
+      clear(world); const sh = shape();
+      [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(h => { const end = h === 0 || h === 1; const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 64), new THREE.MeshStandardMaterial({ color: COL.cob, transparent: true, opacity: end ? 0.26 : 0.07, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = Y0 + h * HH; world.add(m); });
+      if (torus) {
+        [[1, 0, 0x2fd0c8], [-1, 0, 0x2fd0c8], [0, 1, 0xffb648], [0, -1, 0xffb648]].forEach(([sx, sz, col]) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(2 * RS, HH), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })); w.position.set(sx * RS, Y0 + HH / 2, sz * RS); if (sx) w.rotation.y = Math.PI / 2; world.add(w); const l = label(sx ? 'a' : 'b', sx ? '#2fd0c8' : '#ffb648', 0.3); l.position.set(sx * RS * 1.08, Y0 + HH + 0.1, sz * RS * 1.08); world.add(l); });
+        [0, 1].forEach(h => world.add(tube([W(-1, -1, h), W(1, -1, h), W(1, 1, h), W(-1, 1, h), W(-1, -1, h)], 0.012, COL.ink, 0.9)));
+      } else {
+        const wall = new THREE.Mesh(new THREE.CylinderGeometry(RS, RS, HH, 96, 1, true), new THREE.MeshStandardMaterial({ color: COL.cob, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false })); wall.position.y = Y0 + HH / 2; world.add(wall);
+        [0, 1].forEach(h => { const pts = []; for (let i = 0; i <= 128; i++) { const a = TAU * i / 128; pts.push(W(Math.cos(a), Math.sin(a), h)); } world.add(tube(pts, 0.012, COL.ink, 0.9)); });
+      }
+      for (let j = 0; j < G.H; j++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(G.rh * RS, G.rh * RS, HH, 24, 1, true), new THREE.MeshStandardMaterial({ color: COL.bind, emissive: COL.bind, emissiveIntensity: 0.25, transparent: true, opacity: 0.55, side: THREE.DoubleSide })); c.position.set(G.hx(j) * RS, Y0 + HH / 2, 0); world.add(c); const l = label('h' + j, '#ffd27a', 0.16); l.position.set(G.hx(j) * RS, Y0 + HH + 0.16, 0); world.add(l); }
+      for (const c of G.C) {
+        const pts = O.curvePoints(G, c, 200);
+        if (c.knot) { world.add(tube(pts.map(z => W(z[0], z[1], 0.01)), 0.016, COL.grn, 1)); continue; }
+        const col = c.sign < 0 ? COL.neg : COL.curve;
+        world.add(tube(pts.map(z => W(z[0], z[1], 1)), 0.009, col, 1)); world.add(tube(pts.map(z => W(z[0], z[1], 0)), 0.005, col, 0.35));
+      }
+      const gl = label(t('glue'), '#9db4ff', 0.2); gl.position.set(0, Y0 + HH + 0.42, -0.2); world.add(gl);
+      if (G.H) { const bl = label(t('btube'), '#ffd27a', 0.13); bl.position.set(G.hx(0) * RS, Y0 + HH * 0.5, 0.3); world.add(bl); }
+      this.preset(spec.arc || 'A');
+    },
+    preset(w) {
+      const H = G.H, x0 = H ? G.hx(0) : 0, xl = H ? G.hx(H - 1) : 0, r = G.rh;
+      if (torus) alpha = w === 'A' ? [[[x0, -r], [x0, -1]], [[x0, 1], [x0, r]]] : [[[xl + r, 0], [1, 0]], [[-1, 0], [x0 - r, 0]]];
+      else alpha = [O.presetArc(G, w === 'B' && H >= 2 ? 'B' : 'A')];
+      this.rebuild();
+    },
+    rebuild() {
+      clear(dyn); curtains = []; slice = null; if (!alpha.length || alpha[0].length < 2) return;
+      const cur = arcAt(st.lap);
+      if (st.lap) alpha.forEach(pl => dyn.add(tube(pl.map(z => W(z[0], z[1], 0.004)), 0.01, COL.ink, 0.35)));
+      cur.forEach(pl => {
+        dyn.add(tube(pl.map(z => W(z[0], z[1], 0.006)), 0.016, st.lap ? COL.acc : COL.ink, 1));
+        const n = pl.length, P = new Float32Array(n * 6), idx = [];
+        pl.forEach((z, i) => { const b = W(z[0], z[1], 0); P.set([b.x, b.y, b.z, b.x, b.y, b.z], i * 6); if (i < n - 1) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3); });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(idx);
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: st.lap ? COL.acc : 0xbfc8ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); curtains.push(m); dyn.add(m);
+      });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 8), mat(COL.ink, 1)); dot.position.copy(W(alpha[0][0][0], alpha[0][0][1], 0.006)); dyn.add(dot);
+      slice = new THREE.Mesh(new THREE.ShapeGeometry(shape(), 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })); slice.rotation.x = -Math.PI / 2; dyn.add(slice);
+      sliceArc = new THREE.Group(); cur.forEach(pl => sliceArc.add(tube(pl.map(z => W(z[0], z[1], 0)), 0.012, st.lap ? COL.acc : COL.ink, 0.95))); dyn.add(sliceArc);
+      this.setU(st.u);
+    },
+    setU(u) {
+      const y = Y0 + Math.max(0.002, u) * HH;
+      curtains.forEach(m => { const p = m.geometry.attributes.position; for (let i = 1; i < p.count; i += 2) p.setY(i, y); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
+      if (slice) { slice.position.y = y; sliceArc.position.y = u * HH; slice.visible = sliceArc.visible = u > 0.002; }
+    },
+    pickStart(r) { const z = pagePoint(r); if (!z) return false; const s0 = snapB(z, 0.08); if (!s0) { $('msg').textContent = t('arcStart'); return false; } $('msg').textContent = ''; alpha = [[s0.z]]; drawDone = false; clear(dyn); return true; },
+    pickMove(r) {
+      if (drawDone) return; const z = pagePoint(r); if (!z) return; const pl = alpha[0], l = pl[pl.length - 1];
+      if (Math.hypot(z[0] - l[0], z[1] - l[1]) <= 0.012) return; if (pl.length === 1 && !inPage(z)) return;
+      const h = hitB(l, z, pl.length === 1 ? 1e-6 : 1e-9);
+      if (h) { pl.push(h.z); drawDone = true; } else pl.push(z);
+      clear(dyn); dyn.add(tube(pl.map(q => W(q[0], q[1], 0.006)), 0.016, COL.ink, 1));
+    },
+    finishDraw() {
+      const pl = alpha[0]; if (!pl) return;
+      if (!drawDone && pl.length > 1) { const e = snapB(pl[pl.length - 1], 0.08); if (e) pl.push(e.z); }
+      const ok = pl.length > 1 && (torus ? (holeSnap(pl[0], 1e-6) && holeSnap(pl[pl.length - 1], 1e-6)) : !O.arcProblems(G, pl).length);
+      if (!ok) { alpha = []; $('msg').textContent = t('arcBad'); } else $('msg').textContent = '';
+      drawDone = false;
+    },
+    labels: () => ({ A: t('arcA').tower, B: t('arcB').tower })
+  };
+}
+
+// ================= graph view: plumbing graph when no planar page =================
+function GraphView(R) {
+  return { kind: 'graph', build() {
+    clear(world); clear(dyn);
+    const P = R.P, s = R.pob && R.pob.s ? R.pob.s : P.w.map(() => 0), pos = { 0: new THREE.Vector3(0, 1.4, 0) }, k = Math.max(1, P.legs.length);
+    P.legs.forEach((l, i) => { const a = TAU * i / k + 0.3; l.ids.forEach((id, j) => pos[id] = new THREE.Vector3(Math.cos(a) * 0.62 * (j + 1), 1.4 - 0.08 * (j + 1), Math.sin(a) * 0.62 * (j + 1))); });
+    P.edges.forEach(([a, b]) => world.add(tube([pos[a], pos[b]], 0.025, 0x8b97c8, 1)));
+    P.w.forEach((w, i) => { const bad = R.negdef && s[i] < 0, col = bad ? COL.acc : COL.cob; const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 32, 16), mat(col, 1, 0.35)); m.position.copy(pos[i]); world.add(m); const l = label(String(w), '#ffffff', 0.17); l.position.copy(pos[i]).add(new THREE.Vector3(0, 0.27, 0)); world.add(l); });
+  }, preset() {}, rebuild() {}, setU() {}, pickStart: () => false, pickMove() {}, labels: () => ({ A: t('arcA').tower, B: t('arcB').tower }) };
+}
+
+// ================= choosing views =================
+let R = null, boardInfo = null;
+function enter() {
+  st.u = 0; st.lap = 0; st.playing = false; R = null;
+  if (st.mode === 'learn') { const L = LESSONS[st.lesson]; st.view = L.s3 ? S3View(L.s3, L) : TowerView(Object.assign({ arc: L.arc }, L.tw)); boardInfo = { kind: 'lesson' }; }
+  else {
+    const p = st.preset < 0 ? custom : PRESETS[st.preset];
+    if (p.spec) { st.view = TowerView(p.spec); boardInfo = { kind: 'torus', i: p.torus }; }
+    else {
+      R = O.analyse(p.e0, p.rs.map(s => O.parseFrac(s)).filter(Boolean), { budget: 2e6, maxClasses: 3000, steinCap: 2000 }); R.e0 = p.e0; R.rsTxt = p.rs;
+      st.view = R.negdef && R.pob && R.pob.ok ? TowerView({ shape: 'disk', pob: R.pob }) : GraphView(R); boardInfo = { kind: 'seifert' };
+    }
+  }
+  if (!renderer.xr.isPresenting) {
+    const v = st.view, cp = v.kind === 's3' ? (v.ex === 'disk' ? [0.4, 1.9, 4.4] : [1.6, 3.4, 3.4]) : v.kind === 'graph' ? [0.6, 2.4, 3.6] : [0.8, 2.7, 5.2];
+    camera.position.set(...cp); controls.target.copy(v.kind === 's3' ? LC : new THREE.Vector3(0, v.kind === 'graph' ? 1.3 : 1.2, 0)); controls.update();
+  }
+  st.view.build(); drawBoard(); syncUI();
+}
+
+
+// ================= lesson 7: page piece and front projection =================
+const STAB_LESSON = 7;
+const L0 = [[[-1, 0], [-0.6, 0], [-0.5, -0.5], [0, -0.5]], [[0, -0.5], [0.5, -0.5], [0.6, 0], [1, 0]]];
+const U0 = [[[1, 0], [0.6, 0], [0.5, 0.5], [0, 0.5]], [[0, 0.5], [-0.5, 0.5], [-0.6, 0], [-1, 0]]];
+const UP = [[[1, 0], [0.6, 0], [0.45, 0.6], [0.05, 0.6]], [[0.05, 0.6], [-0.1, 0.6], [-0.2, 0.6], [-0.3, 0.6]], [[-0.3, 0.6], [-0.15, 0.6], [-0.05, 0.42], [0.1, 0.42]], [[0.1, 0.42], [-0.3, 0.42], [-0.65, 0], [-1, 0]]];
+const FRONT = { none: U0.concat(L0), plus: UP.concat(L0), minus: UP.concat(L0).map(s => s.map(([a, b]) => [-a, -b])) };
+const bez = (s, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * s[0][i] + 3 * u * u * t * s[1][i] + 3 * u * t * t * s[2][i] + t * t * t * s[3][i]); };
+// height of a branch at horizontal distance dx from the cusp (bisection on the parameter near that end)
+function yAt(s, xc, dx, atEnd) { let lo = atEnd ? 0.5 : 0, hi = atEnd ? 1 : 0.5; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, d = Math.abs(bez(s, m)[0] - xc); if (atEnd ? d > dx : d < dx) lo = m; else hi = m; } return bez(s, (lo + hi) / 2)[1]; }
+function frontStats(path) { // cusps: places where the x-direction of travel reverses; down if the outgoing branch lies below
+  const cusps = []; const n = path.length;
+  for (let i = 0; i < n; i++) {
+    const a = path[i], b = path[(i + 1) % n], din = Math.sign(a[3][0] - a[2][0]), dout = Math.sign(b[1][0] - b[0][0]);
+    if (din && dout && din !== dout) { const dx = 0.04, ya = yAt(a, b[0][0], dx, true), yb = yAt(b, b[0][0], dx, false); cusps.push({ p: b[0], down: yb < ya }); }
+  }
+  const D = cusps.filter(c => c.down).length, U = cusps.length - D;
+  return { cusps, tb: 0 - cusps.length / 2, rot: (D - U) / 2, D, U }; // no crossings drawn, writhe 0
+}
+function drawStab(x, w, h) {
+  const S = T[LANG].st, mode = st.stab;
+  x.fillStyle = '#0f1a15'; x.fillRect(0, 0, w, h);
+  const half = w / 2, pad = w * 0.03, fs = Math.round(w / 40);
+  x.font = `600 ${fs}px Inter, sans-serif`; x.fillStyle = '#e9ecf8'; x.textAlign = 'left';
+  x.fillText(S.pageT, pad, fs * 1.6); x.fillText(S.frontT, half + pad, fs * 1.6);
+  x.strokeStyle = '#26315a'; x.lineWidth = 2; x.beginPath(); x.moveTo(half, fs); x.lineTo(half, h - fs); x.stroke();
+  // ---- left: piece of the page (after Etnyre 2004, Fig. 1); L points left ----
+  const sx0 = pad, sx1 = half - pad, my = h * 0.5, sh = h * 0.13, sgn = mode === 'minus' ? -1 : 1; // +1: band below
+  const bx0 = sx0 + (sx1 - sx0) * 0.36, bx1 = sx0 + (sx1 - sx0) * 0.64, bw = (bx1 - bx0) * 0.22, depth = h * 0.27;
+  x.fillStyle = '#5b6488';
+  x.fillRect(sx0, my - sh / 2, sx1 - sx0, sh);
+  const edge = my + sgn * sh / 2, far = edge + sgn * depth, rr = bw * 0.9, ix0 = bx0 + bw, ix1 = bx1 - bw, ifar = far - sgn * bw;
+  if (mode !== 'none') {
+    x.beginPath();
+    x.moveTo(bx0, edge); x.lineTo(bx0, far - sgn * rr); x.quadraticCurveTo(bx0, far, bx0 + rr, far); x.lineTo(bx1 - rr, far); x.quadraticCurveTo(bx1, far, bx1, far - sgn * rr); x.lineTo(bx1, edge);
+    x.lineTo(ix1, edge); x.lineTo(ix1, ifar - sgn * rr * 0.5); x.quadraticCurveTo(ix1, ifar, ix1 - rr * 0.5, ifar); x.lineTo(ix0 + rr * 0.5, ifar); x.quadraticCurveTo(ix0, ifar, ix0, ifar - sgn * rr * 0.5); x.lineTo(ix0, edge); x.closePath(); x.fill();
+    x.fillStyle = '#ffd27a'; x.font = `${Math.round(fs * 0.8)}px Inter, sans-serif`; x.textAlign = 'center';
+    x.fillText(S.hole, (bx0 + bx1) / 2, edge + sgn * depth * 0.5 + fs * 0.3);
+    x.fillStyle = '#9db4ff'; x.textAlign = 'left'; x.fillText(S.band, bx1 + fs * 0.4, far - sgn * fs * 0.2);
+  }
+  // the knot: dashed, pointing left; over the band in the stabilized cases
+  x.setLineDash([10, 8]); x.strokeStyle = '#5fe0a8'; x.lineWidth = 4; x.beginPath();
+  if (mode === 'none') { x.moveTo(sx1, my); x.lineTo(sx0, my); }
+  else {
+    const c0 = bx0 + bw / 2, c1 = bx1 - bw / 2, cf = far - sgn * bw / 2;
+    x.moveTo(sx1, my); x.lineTo(c1 + bw, my); x.quadraticCurveTo(c1, my, c1, edge); x.lineTo(c1, cf - sgn * rr * 0.6); x.quadraticCurveTo(c1, cf, c1 - rr * 0.6, cf); x.lineTo(c0 + rr * 0.6, cf); x.quadraticCurveTo(c0, cf, c0, cf - sgn * rr * 0.6); x.lineTo(c0, edge); x.quadraticCurveTo(c0, my, c0 - bw, my); x.lineTo(sx0, my);
+  }
+  x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#5fe0a8'; x.beginPath(); x.moveTo(sx0 + fs * 0.2, my); x.lineTo(sx0 + fs * 1.2, my - fs * 0.5); x.lineTo(sx0 + fs * 1.2, my + fs * 0.5); x.closePath(); x.fill();
+  x.font = `600 ${fs}px Inter, sans-serif`; x.textAlign = 'left';
+  x.fillText(mode === 'none' ? 'L' : mode === 'plus' ? 'S₊(L)' : 'S₋(L)', sx0 + fs * 1.6, sgn > 0 ? my - sh / 2 - fs * 0.5 : my + sh / 2 + fs * 1.2);
+  x.fillStyle = '#c4cbe6'; x.font = `${Math.round(fs * 0.85)}px Inter, sans-serif`; x.fillText(S[mode], pad, h - fs * 0.9);
+  // ---- right: front projection ----
+  const path = FRONT[mode], fx0 = half + pad, fw = half - 2 * pad, cx = fx0 + fw / 2, cy = h * 0.5, kx = fw * 0.42, kz = h * 0.42;
+  const P = ([a, b]) => [cx + a * kx, cy - b * kz];
+  x.strokeStyle = '#f2f4ff'; x.lineWidth = 4; x.beginPath();
+  path.forEach((s, i) => { const p0 = P(s[0]), p1 = P(s[1]), p2 = P(s[2]), p3 = P(s[3]); if (!i) x.moveTo(...p0); x.bezierCurveTo(...p1, ...p2, ...p3); }); x.stroke();
+  // orientation arrows at the middle of the longer segments
+  x.fillStyle = '#f2f4ff';
+  path.forEach(s => { const a = P(bez(s, 0.5)), b = P(bez(s, 0.52)), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), r = fs * 0.55; if (Math.hypot(...P(s[3]).map((v, i) => v - P(s[0])[i])) < fw * 0.25) return; x.beginPath(); x.moveTo(a[0] + Math.cos(ang) * r, a[1] + Math.sin(ang) * r); x.lineTo(a[0] + Math.cos(ang + 2.5) * r, a[1] + Math.sin(ang + 2.5) * r); x.lineTo(a[0] + Math.cos(ang - 2.5) * r, a[1] + Math.sin(ang - 2.5) * r); x.closePath(); x.fill(); });
+  const fsx = frontStats(path);
+  fsx.cusps.forEach(c => { const [px, py] = P(c.p); x.fillStyle = c.down ? '#ff5c7f' : '#7d9bff'; x.beginPath(); x.arc(px, py, fs * 0.32, 0, TAU); x.fill(); });
+  x.font = `600 ${fs}px Inter, sans-serif`; x.fillStyle = '#e9ecf8'; x.textAlign = 'left';
+  x.fillText(`tb = ${fsx.tb}   rot = ${fsx.rot > 0 ? '+' : ''}${fsx.rot}`, fx0, h - fs * 0.9);
+  x.font = `${Math.round(fs * 0.8)}px Inter, sans-serif`; x.fillStyle = '#ff5c7f'; x.fillText(`● ${S.down} cusp: ${fsx.D}`, fx0, fs * 3.1); x.fillStyle = '#7d9bff'; x.fillText(`● ${S.up} cusp: ${fsx.U}`, fx0 + fw * 0.45, fs * 3.1);
+}
+const stabCanvas = document.createElement('canvas'); stabCanvas.width = 1600; stabCanvas.height = 900;
+const stabTex = new THREE.CanvasTexture(stabCanvas); stabTex.encoding = THREE.sRGBEncoding; stabTex.anisotropy = 4;
+const stabBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.08), new THREE.MeshBasicMaterial({ map: stabTex }));
+stabBoard.position.set(-3.0, 1.55, 0.9); stabBoard.rotation.y = Math.atan2(3.8, 4.3); scene.add(stabBoard);
+function redrawStab() {
+  const on = st.mode === 'learn' && st.lesson === STAB_LESSON; stabBoard.visible = on; $('stabUI').hidden = !on; if (!on) return;
+  drawStab(stabCanvas.getContext('2d'), stabCanvas.width, stabCanvas.height); stabTex.needsUpdate = true;
+  const fc = $('front'); drawStab(fc.getContext('2d'), fc.width, fc.height);
+  $('frontCap').textContent = T[LANG].st.cap;
+  [['sL', 'none'], ['sP', 'plus'], ['sM', 'minus']].forEach(([id, m]) => $(id).setAttribute('aria-pressed', String(st.stab === m)));
+}
+
+// ================= information board =================
+const board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.19), new THREE.MeshBasicMaterial({ transparent: true }));
+board.position.set(3.0, 1.6, 0.5); board.rotation.y = Math.atan2(-2.4, 4.5); scene.add(board);
+function wrap(x, s, X, Y, maxW, lh) { const words = s.split(' '); let line = '', y = Y; for (const w of words) { const tt = line ? line + ' ' + w : w; if (x.measureText(tt).width > maxW && line) { x.fillText(line, X, y); line = w; y += lh; } else line = tt; } x.fillText(line, X, y); return y + lh; }
+function drawBoard() {
+  if (board.material.map) board.material.map.dispose();
+  board.material.map = textCanvas(1536, 960, (x, w, h) => {
+    x.fillStyle = '#0f1a15'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d5a44'; x.fillRect(0, 0, w, 110);
+    x.fillStyle = '#fff'; x.font = '700 54px Fraunces, Georgia, serif';
+    if (boardInfo.kind === 'lesson') {
+      const [ti, body, tr] = LT[LANG][st.lesson]; x.fillText(`${st.lesson + 1}. ${ti}`, 44, 76);
+      x.fillStyle = '#e9ecf8'; x.font = '34px Inter, sans-serif'; const y = wrap(x, body, 44, 175, w - 88, 45);
+      x.fillStyle = '#5fe0a8'; x.font = '600 32px Inter, sans-serif'; wrap(x, '→ ' + tr, 44, y + 18, w - 88, 42);
+    } else if (boardInfo.kind === 'torus') {
+      x.fillText(t('P')[7 + boardInfo.i], 44, 76); x.fillStyle = '#e9ecf8'; x.font = '40px Inter, sans-serif';
+      t('torus')[boardInfo.i].forEach((l, i) => x.fillText(l, 44, 200 + i * 64));
+      x.fillStyle = '#9db4ff'; x.font = '34px Inter, sans-serif'; wrap(x, t('lsub'), 44, 520, w - 88, 46);
+    } else {
+      x.fillText(`M(${R.e0}; ${R.rsTxt.join(', ')})`, 44, 76);
+      const S = R.sg, sgv = q => q.hi === null ? `sg ≥ ${q.lo}` : q.lo === q.hi ? `sg = ${q.lo}` : `sg ∈ {${q.lo}, ${q.hi}}`;
+      const vt = !S ? t('neg') : [S.can ? `ξ_can: ${sgv(S.can)}` : t('neg'), S.J ? `ξ_J (EO): ${sgv(S.J)}` : null].filter(Boolean).join(' · ');
+      x.fillStyle = S && S.can && S.can.hi === 0 ? '#5fe0a8' : S && ((S.can && S.can.lo >= 1) || (S.J && S.J.lo >= 1)) ? '#ff9a80' : '#e9ecf8'; x.font = '600 40px Inter, sans-serif'; wrap(x, vt, 44, 190, w - 88, 50);
+      x.fillStyle = '#c4cbe6'; x.font = '36px Inter, sans-serif'; const ok = R.pob && R.pob.ok;
+      const facts = [`${t('h1')} = ${R.absdet}`, R.stein && R.stein.ok ? `${t('stein')}: ${R.stein.count}` : null, ok ? `${R.pob.boundary} ${t('bnd')}, ${R.pob.curves.length} ${t('tw')}` : null,
+        ok ? `${t('fdtc')}: ` + R.pob.fdtc.map(f => (f.comp === 'outer' ? t('outer') : f.comp) + '=' + f.c).join('  ') : null, ok ? t('rv') : null].filter(Boolean);
+      facts.forEach((f, i) => x.fillText(f, 44, 330 + i * 52));
+      x.fillStyle = '#9db4ff'; x.font = '34px Inter, sans-serif'; let y = 650; (ok ? [t('lsub')] : t('graphR')).forEach(l => { y = wrap(x, l, 44, y, w - 88, 46); });
+    }
+  });
+  board.material.needsUpdate = true;
+}
+
+// ================= 3D button panel for VR =================
+const panel = new THREE.Group(); panel.position.set(-0.62, 1.08, -0.42); panel.rotation.set(-0.5, 0.65, 0, 'YXZ'); dolly.add(panel);
+const btnMeshes = [];
+function drawPanel() {
+  clear(panel); btnMeshes.length = 0;
+  const ids = (st.mode === 'learn' ? ['lprev', 'lnext', 'play', 'reset', 'arcA', 'arcB', 'draw', 'mode', 'lang'] : ['prev', 'next', 'play', 'reset', 'arcA', 'arcB', 'draw', 'mode', 'lang']).concat(st.mode === 'learn' && st.lesson === STAB_LESSON ? ['sL', 'sP', 'sM'] : []);
+  ids.forEach((id, i) => {
+    const on = (id === 'draw' && st.draw) || (id === 'play' && st.playing) || (id === 'sL' && st.stab === 'none') || (id === 'sP' && st.stab === 'plus') || (id === 'sM' && st.stab === 'minus');
+    const tx = textCanvas(320, 120, (x, w, h) => { x.fillStyle = on ? '#ff8a6b' : id === 'play' ? '#2f7d60' : '#1a2b23'; x.fillRect(0, 0, w, h); x.strokeStyle = '#3d5a4b'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); x.fillStyle = on ? '#0a0d18' : '#fff'; x.font = '600 44px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(T[LANG].pB[id], w / 2, h / 2); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: tx })); m.position.set((i % 2) * 0.215 - 0.107, -Math.floor(i / 2) * 0.088, 0); m.userData.id = id; panel.add(m); btnMeshes.push(m);
+  });
+}
+
+// ================= actions =================
+function act(id) {
+  const v = st.view;
+  if (id === 'lprev' || id === 'lnext') { st.lesson = Math.max(0, Math.min(LESSONS.length - 1, st.lesson + (id === 'lnext' ? 1 : -1))); enter(); return; }
+  if (id === 'prev' || id === 'next') { const n = PRESETS.length; st.preset = ((st.preset < 0 ? 0 : st.preset) + (id === 'next' ? 1 : -1) + n) % n; enter(); return; }
+  if (id === 'mode' || id === 'tabL' || id === 'tabB') { st.mode = id === 'tabL' ? 'learn' : id === 'tabB' ? 'lab' : st.mode === 'learn' ? 'lab' : 'learn'; enter(); return; }
+  if (id === 'sL' || id === 'sP' || id === 'sM') { st.stab = id === 'sL' ? 'none' : id === 'sP' ? 'plus' : 'minus'; redrawStab(); drawPanel(); return; }
+  if (id === 'lang') { LANG = LANG === 'tr' ? 'en' : 'tr'; try { localStorage.setItem('oblab-lang', LANG); } catch (e) {} v.build(); drawBoard(); syncUI(); return; }
+  if (v.kind === 'graph') return;
+  if (id === 'play') { if (st.u >= 0.999) st.u = 0; st.playing = !st.playing; }
+  else if (id === 'reset') { st.lap = 0; st.u = 0; st.playing = false; v.rebuild(); }
+  else if (id === 'arcA' || id === 'arcB') { st.lap = 0; st.u = 0; st.playing = false; v.preset(id === 'arcA' ? 'A' : 'B'); }
+  else if (id === 'draw') { st.draw = !st.draw; controls.enabled = !st.draw; }
+  syncUI();
+}
+function completeTurn() { if (st.lap >= 3) $('msg').textContent = t('lapMax'); st.lap = Math.min(st.lap + 1, 3); st.u = 0; st.playing = false; st.view.rebuild(); syncUI(); if (st.lap >= 3 && !$('msg').textContent) $('msg').textContent = t('lapMax'); }
+
+// ================= HTML controls =================
+function syncUI() {
+  document.documentElement.lang = LANG; const v = st.view, L = st.mode === 'learn';
+  $('tabL').textContent = t('tabL'); $('tabB').textContent = t('tabB'); $('tabL').setAttribute('aria-selected', String(L)); $('tabB').setAttribute('aria-selected', String(!L));
+  $('learnUI').hidden = !L; $('labUI').hidden = L;
+  if (L) { const [ti, body, tr] = LT[LANG][st.lesson]; $('lcount').textContent = t('count', st.lesson + 1, LESSONS.length); $('ltitle').textContent = ti; $('lpart').textContent = st.lesson < 3 ? t('partI') : t('partII'); $('ltext').textContent = body; $('ltry').textContent = '→ ' + tr; $('lprev').disabled = st.lesson === 0; $('lnext').disabled = st.lesson === LESSONS.length - 1; }
+  else { const sel = $('preset'); sel.innerHTML = (custom ? `<option value="-1">${t('custom')}: M(${custom.e0}; ${custom.rs.join(', ')})</option>` : '') + PRESETS.map((p, i) => `<option value="${i}">${t('P')[i]}</option>`).join(''); sel.value = String(st.preset); $('lsub').textContent = t('lsub'); }
+  const lb = v.labels(); $('arcA').textContent = lb.A; $('arcB').textContent = lb.B;
+  $('play').textContent = st.playing ? t('pause') : t('play'); $('reset').textContent = t('reset'); $('draw').textContent = t('draw'); $('draw').setAttribute('aria-pressed', String(st.draw));
+  ['play', 'reset', 'arcA', 'arcB', 'draw', 'prog'].forEach(id => $(id).disabled = v.kind === 'graph');
+  $('sl').textContent = t('prog'); $('prog').value = String(Math.round(st.u * 1000));
+  $('lap').textContent = v.kind === 'graph' ? '' : t('lap', st.lap);
+  const vk = L ? LESSONS[st.lesson].veer : (v.kind === 'tower' ? 'right' : null); $('veer').textContent = vk && st.lap ? t('veer')[vk] : '';
+  $('lang').textContent = t('lang'); $('back').textContent = t('back'); $('home').textContent = t('home'); $('how').textContent = t('how');
+  vrLabel(); redrawStab(); drawPanel();
+}
+$('preset').addEventListener('change', e => { st.preset = +e.target.value; enter(); });
+['play', 'reset', 'arcA', 'arcB', 'draw', 'lang', 'lprev', 'lnext', 'tabL', 'tabB', 'sL', 'sP', 'sM'].forEach(id => $(id).addEventListener('click', () => act(id)));
+$('prog').addEventListener('input', e => { st.playing = false; st.u = +e.target.value / 1000; if (st.u >= 0.999) { completeTurn(); return; } st.view.setU(st.u); $('play').textContent = t('play'); });
+$('hide').addEventListener('click', () => { const u = $('ui'); u.classList.toggle('min'); $('hide').textContent = u.classList.contains('min') ? '+' : '–'; });
+
+// ================= VR entry =================
+let vrOK = false;
+function vrLabel() { $('vr').textContent = renderer.xr.isPresenting ? t('vrExit') : vrOK ? t('vr') : t('vrNo'); $('vr').disabled = !vrOK; }
+if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(ok => { vrOK = ok; vrLabel(); }).catch(() => {});
+$('vr').addEventListener('click', async () => {
+  if (renderer.xr.isPresenting) { renderer.xr.getSession().end(); return; }
+  try { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }); await renderer.xr.setSession(s); dolly.position.set(0, 0, 3.4); s.addEventListener('end', () => { dolly.position.set(0, 0, 0); dolly.rotation.set(0, 0, 0); vrLabel(); }); vrLabel(); $('msg').textContent = ''; }
+  catch (err) { $('msg').textContent = t('vrErr'); }
+});
+
+// ================= picking and drawing =================
+const ray = new THREE.Raycaster(), mv = new THREE.Vector2(); let mouseDraw = false;
+function setMouse(e) { const r = renderer.domElement.getBoundingClientRect(); mv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mv, camera); }
+function beginDraw(r) { if (st.view.pickStart(r)) { st.lap = 0; st.u = 0; st.playing = false; return true; } return false; }
+renderer.domElement.addEventListener('pointerdown', e => { setMouse(e); if (st.draw && beginDraw(ray)) mouseDraw = true; });
+renderer.domElement.addEventListener('pointermove', e => { if (!mouseDraw) return; setMouse(e); st.view.pickMove(ray); });
+window.addEventListener('pointerup', () => { if (mouseDraw) { mouseDraw = false; if (st.view.finishDraw) st.view.finishDraw(); st.view.rebuild(); syncUI(); } });
+const tmp = new THREE.Matrix4();
+function ctrlRay(c) { tmp.identity().extractRotation(c.matrixWorld); ray.ray.origin.setFromMatrixPosition(c.matrixWorld); ray.ray.direction.set(0, 0, -1).applyMatrix4(tmp); }
+const ctrls = [0, 1].map(i => {
+  const c = renderer.xr.getController(i); dolly.add(c);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]), new THREE.LineBasicMaterial({ color: 0x9db4ff })); line.scale.z = 4; c.add(line);
+  c.addEventListener('selectstart', () => { ctrlRay(c); const b = ray.intersectObjects(btnMeshes)[0]; if (b) { act(b.object.userData.id); return; } if (beginDraw(ray)) c.userData.drawing = true; });
+  c.addEventListener('selectend', () => { if (c.userData.drawing) { c.userData.drawing = false; if (st.view.finishDraw) st.view.finishDraw(); st.view.rebuild(); syncUI(); } });
+  return c;
+});
+const keys = {}; window.addEventListener('keydown', e => { if (!/SELECT|INPUT/.test(e.target.tagName)) keys[e.key.toLowerCase()] = true; }); window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+// ================= loop =================
+let last = performance.now(), turnCool = 0; const fwd = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (st.playing) { st.u += dt / 4; if (st.u >= 1) completeTurn(); else { st.view.setU(st.u); $('prog').value = String(Math.round(st.u * 1000)); } }
+  panel.visible = renderer.xr.isPresenting;
+  if (!renderer.xr.isPresenting) {
+    camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); side.crossVectors(fwd, up); const m = new THREE.Vector3();
+    if (keys.w) m.add(fwd); if (keys.s) m.sub(fwd); if (keys.d) m.add(side); if (keys.a) m.sub(side);
+    if (m.lengthSq()) { m.normalize().multiplyScalar(2.2 * dt); camera.position.add(m); controls.target.add(m); }
+    controls.update();
+  } else {
+    const s = renderer.xr.getSession();
+    for (const src of s.inputSources) { const gp = src.gamepad; if (!gp || gp.axes.length < 4) continue; const ax = gp.axes[2], ay = gp.axes[3];
+      if (src.handedness === 'left' && (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15)) { renderer.xr.getCamera(camera).getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); side.crossVectors(fwd, up); dolly.position.addScaledVector(fwd, -ay * 1.6 * dt).addScaledVector(side, ax * 1.6 * dt); }
+      if (src.handedness === 'right') { turnCool -= dt; if (Math.abs(ax) > 0.6 && turnCool <= 0) { dolly.rotation.y -= Math.sign(ax) * Math.PI / 6; turnCool = 0.35; } } }
+    ctrls.forEach(c => { if (c.userData.drawing) { ctrlRay(c); st.view.pickMove(ray); } });
+  }
+  renderer.render(scene, camera);
+});
+new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }).observe(stage);
+
+// ================= boot =================
+if (location.hash === '#lab') st.mode = 'lab';
+enter();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { st.view.build(); drawBoard(); drawPanel(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:20px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card h3{font-size:17px;margin:14px 0 6px}
+.big{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600;line-height:1.1}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:13px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.tag.no{color:var(--acc);border-color:var(--acc)}.tag.yes{color:var(--ok);border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:2px 8px;font-size:14px}
+.chip b{font-weight:600}
+.wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.pos{color:var(--acc);font-weight:600}
+.certs code{display:block;padding:2px 0}
+ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
+.bgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+#bw{font-family:ui-monospace,Menlo,monospace}
+.conv{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7em;gap:4px 10px;align-items:center;font-size:13px;margin-top:12px}
+.conv .track{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.conv .seg{position:absolute;top:1px;bottom:1px;background:var(--curve);border-radius:2px;opacity:.75}
+.conv .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc)}
+.conv .k,.conv .v{color:var(--mute)}
+#sw{font-family:ui-monospace,Menlo,monospace}
+#sdraw{width:100%;height:240px;display:block;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+table.sgt td:first-child{white-space:nowrap;font-weight:600}.res{font-weight:700}.res.ok{color:var(--ok)}.res.bad{color:var(--acc)}.why{margin:4px 0 0;padding-left:18px}.why li{margin:2px 0;font-size:14px}
+.mat{width:auto}.mat td{text-align:right;padding:3px 7px;font-variant-numeric:tabular-nums}.mat td.dg{font-weight:600;color:var(--curve)}
+</style>
+<section class="grid">
+ <div class="card"><h2 data-i18n="topo">Topoloji</h2><div id="topo"></div></div>
+ <div class="card"><h2 data-i18n="sgEv">Support genus kanıtları</h2><div id="sg"></div></div>
+ <div class="card"><h2 data-i18n="ob">Open book</h2><div id="ob"></div></div>
+ <div class="card wide"><h2 data-i18n="steinT">Stein yapılar ve d₃</h2><p class="hint" id="steinNote"></p><div class="scroll"><table class="stack" id="stein"></table></div></div>
+ <div class="card wide"><h2 data-i18n="dT">d-invariantları</h2><p class="hint" id="dNote"></p><div class="chips" id="dlist"></div></div>
+ <div class="card wide" id="braidCard">
+  <h2 data-i18n="brT">Örgüler, FDTC ve right-veering</h2>
+  <p class="hint" data-i18n-html="brHint"></p>
+  <div class="bgrid">
+   <div>
+    <label for="bpre" data-i18n="brPre">Hazır monodromi</label><select id="bpre"></select>
+    <label for="bn" data-i18n="brN">Delik sayısı n</label><input id="bn" type="number" min="1" max="12" step="1" value="3">
+    <label for="bw" data-i18n="brW">Monodromi kelimesi</label><input id="bw" value="D (s1 s2^-1)^3" autocomplete="off" spellcheck="false">
+    <div class="row"><button class="pri" id="bgo" data-i18n="brGo">FDTC hesapla</button><button id="bfrom" data-i18n="brFrom">Sayfadan al</button></div>
+    <p class="hint" data-i18n-html="brSyntax"></p>
+   </div>
+   <div id="bout"></div>
+  </div>
+  <div id="bconv"></div>
+ </div>
+ <div class="card wide" id="surgCard">
+  <h2 data-i18n="sgT">Open book → kontakt cerrahi diyagramı</h2>
+  <p class="hint" data-i18n-html="sgHint"></p>
+  <div class="bgrid">
+   <div>
+    <label for="spre" data-i18n="brPre">Hazır monodromi</label><select id="spre"></select>
+    <label for="sn" data-i18n="brN">Delik sayısı n</label><input id="sn" type="number" min="1" max="12" step="1" value="2">
+    <label for="sw" data-i18n="brW">Monodromi kelimesi</label><input id="sw" value="T1 T2 T1-2" autocomplete="off" spellcheck="false">
+    <div class="row"><button class="pri" id="sgo" data-i18n="sgGo">Diyagrama çevir</button><button id="sfrom" data-i18n="brFrom">Sayfadan al</button></div>
+    <p class="hint" data-i18n-html="sgSyntax"></p>
+   </div>
+   <div id="sout"></div>
+  </div>
+  <svg id="sdraw" aria-label="surgery diagram on the page"></svg>
+  <div id="stab"></div>
+ </div>
+ <div class="card wide" id="g1Card"><h2 data-i18n="g1T">Genus-bir sayfalar</h2><div id="g1"></div></div>
+ <div class="card wide" id="valCard"><h2 data-i18n="valT">Doğrulama koleksiyonu</h2><p class="hint" data-i18n-html="valHint"></p><div class="row"><button class="pri" id="valGo" data-i18n="valGo">Testleri çalıştır</button></div><div class="scroll"><table class="stack" id="val"></table></div><p class="hint" id="valSum"></p></div>
+ <div class="card wide certs"><h2 data-i18n="certT">Kafes gömme sertifikası</h2><p class="hint" data-i18n-html="certHint"></p><div id="cert"></div></div>
+</section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 0 40px;border-top:2px solid var(--cob)}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes h2{font-size:22px;margin-bottom:8px}
+.notes p,.notes li{font-size:15px}
+</style>
+<section class="notes"><div id="notesA"></div><div id="notesB"></div></section>
+</main>

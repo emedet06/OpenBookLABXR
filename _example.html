@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Book Lab · Bir örnek baştan sona</title>
+<meta name="claude:search" content="One worked example, end to end, in three linked sections: explore, compute, verify. A genus-one open book with two binding components on the Seifert manifold M(-2; 2/3, 2/3, 2/3, 2/3): the page drawn as a flat torus with two holes, the monodromy applied twist by twist, the Lefschetz lattice recomputed in the browser, and the Regina certificate with its limits. Turkish and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f3,#0e1713);--ink:light-dark(#14211b,#e6eee8);--mute:light-dark(#4f5e56,#a5b6ac);--cob:light-dark(#1d5a44,#2f7d60);--brand:#1d5a44;--pale:light-dark(#f2efe5,#15211b);--line:light-dark(#d5d8c9,#2b3d33);--acc:light-dark(#b0381f,#ff8a6b);--ok:light-dark(#1d7a4c,#62d39b);--curve:light-dark(#1d5a44,#86d3b0);--a0:light-dark(#1f6fb2,#6fb6ff);--a1:light-dark(#7a3fb0,#c69bff);--b1:light-dark(#b07a12,#ffc85c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;line-height:1.12;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+a{color:var(--curve)}
+button,select,input{font:inherit;font-size:15px;color:var(--ink)}
+button{min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.pri{background:var(--cob);border-color:var(--cob);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--brand);color:#fff;padding:18px 0 16px}
+.strip h1{font-size:clamp(28px,3.6vw,42px)}
+.strip p{margin:6px 0 0;max-width:78ch;color:#e2efe7}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hnav{display:flex;gap:8px;flex-wrap:wrap}
+.hnav a,.hnav button{color:#fff;background:transparent;border:1px solid #cfe3d8;border-radius:4px;min-height:44px;padding:8px 14px;text-decoration:none;display:inline-flex;align-items:center}
+.obj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+@media(max-width:820px){.obj{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.obj div{background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.obj dt{font-size:12px;color:var(--mute);text-transform:none}.obj dd{margin:2px 0 0;font-weight:600}
+.certbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}.certbar b{margin-right:4px}.certbar button,.certbar .btn{min-height:40px;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+dialog#dlg{width:min(860px,94vw);max-height:88vh;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:18px;overflow:auto}dialog#dlg::backdrop{background:rgba(10,20,15,.45)}dialog pre{background:var(--pale);padding:8px;border-radius:4px;overflow-x:auto;font-size:13px}.pstep{border-top:1px solid var(--line);padding:8px 0}.pstep h3{font-size:17px;margin:4px 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:18px}
+.tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:4px;text-decoration:none;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.tabs a b{font-family:Fraunces,Georgia,serif;margin-right:8px;color:var(--cob)}
+section.part{padding:28px 0 8px}
+section.part>h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.q{color:var(--mute);margin:0 0 14px;max-width:80ch}
+</style>
+<header class="strip"><div class="wrap">
+ <div class="hrow"><h1 data-i="title">Bir örnek, baştan sona</h1>
+  <nav class="hnav"><a href="index.html">Open Book Lab</a><a href="lab.html" data-i="toLab">Araştırma laboratuvarı</a><a href="xr.html">3B / XR</a><button id="lang" type="button">English</button></nav></div>
+ <p data-i="lead">Aynı matematiksel nesne üç bölümde: nasıl göründüğü, değişmezlerinin ne olduğu ve bu sonuçların neden doğru olduğu.</p>
+</div></header>
+<div class="wrap">
+ <dl class="obj">
+  <div><dt data-i="oM">Manifold</dt><dd>M(−2; 2/3, 2/3, 2/3, 2/3) = −M(−2; 1/3⁴)</dd></div>
+  <div><dt data-i="oP">Sayfa</dt><dd>S₁,₂: <span data-i="oPv">genus 1, iki sınır</span></dd></div>
+  <div><dt data-i="oW">Monodromi (12 pozitif twist)</dt><dd><code>a₀ a₀ a₁ a₁ b₁ b₁ b₁ a₀ a₁ b₁ b₁ b₁</code></dd></div>
+  <div><dt data-i="oX">Kontakt yapı</dt><dd>ξ_w: <span data-i="oXv">sg = 1, binding ≤ 2</span></dd></div>
+ </dl>
+</div>
+<div class="wrap"><div class="certbar" id="certbar"><b data-i="cbT">Sertifika</b><button id="xProof" data-i="xProof">Matematiksel kanıtı göster</button><button id="xMat" data-i="xMat">Kesişim matrisini göster</button><a class="btn" href="genus1/D.tri" data-i="xTri">Regina üçgenlemesini indir</a><button id="xVer" data-i="xVer">Manifold teşhisini doğrula</button><a class="btn" href="genus1/words_D.txt" data-i="xWords">Monodromi kelimelerini indir</a><button id="xRep" data-i="xRep">Hesabı yeniden üret</button></div>
+<dialog id="dlg"></dialog></div>
+<nav class="tabs" aria-label="sections"><div class="wrap"><a href="#explore"><b>1</b><span data-i="tE">Keşfet</span></a><a href="#compute"><b>2</b><span data-i="tC">Hesapla</span></a><a href="#verify"><b>3</b><span data-i="tV">Doğrula</span></a></div></nav>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.cbox{background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:8px}
+#pg{width:100%;aspect-ratio:1;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.word{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.word span{min-width:36px;text-align:center;padding:4px 6px;border:1px solid var(--line);border-radius:3px;font-weight:600;font-size:15px}
+.word span.done{background:var(--pale)}.word span.cur{outline:3px solid var(--acc)}
+.word span.a0{color:var(--a0)}.word span.a1{color:var(--a1)}.word span.b1{color:var(--b1)}
+.hint{font-size:14px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<main class="wrap">
+<section class="part" id="explore">
+ <h2 data-i="eH">1 · Keşfet</h2>
+ <p class="q" data-i="eQ">Bu nesne nasıl görünüyor? Sayfa, karşılıklı kenarları özdeşlenmiş bir kare (düz torus) ve iki delik. Üç eğri düz kapalı jeodezik: yatay a₀ ve a₁ delikleri birbirinden ayırıyor, dikey b₁ ikisini birer kez kesiyor.</p>
+ <div class="ex">
+  <div class="cbox"><canvas id="pg" aria-label="page"></canvas>
+   <div class="legend"><span><i style="background:var(--a0)"></i>a₀</span><span><i style="background:var(--a1)"></i>a₁</span><span><i style="background:var(--b1)"></i>b₁</span><span><i style="background:var(--ink)"></i>α</span><span><i style="background:var(--acc)"></i>φₖ(α) = t<sub>cₖ</sub> ∘ ⋯ ∘ t<sub>c₁</sub>(α)</span></div>
+  </div>
+  <div>
+   <h3 data-i="eW">Monodromiyi adım adım uygula</h3>
+   <div class="word" id="word"></div>
+   <div class="row"><button id="b0" data-i="bReset">Başa</button><button id="bm">◀</button><button class="pri" id="bp">▶</button><button id="bAll" data-i="bAll">φ'nin tamamı</button></div>
+   <p id="stepTxt" aria-live="polite"></p>
+   <h3 data-i="eA">Yay</h3>
+   <div class="row"><button id="arc1">α₁</button><button id="arc2">α₂</button><button id="arc3">α₃</button></div>
+   <p class="hint" data-i="eAh">α₁ ve α₃ iki deliği birleştiriyor (a₀'ı ve a₁'i kesiyor), α₂ h₁'den çıkıp torusu yatay dolanıyor (b₁'i kesiyor). Üçü birlikte sayfayı bir diske keser; bu yüzden φ, bu üç yayın görüntüleriyle belirlenir.</p>
+   <p class="hint" data-i="eConv">Kural: kelime soldan sağa uygulanır, φ = t_{c₁₂} ∘ ⋯ ∘ t_{c₁}. Pozitif twist, eğriyi kesen bir yolu sağa çeker. Ters okuma aynı yönlü manifoldu verir: sayfanın b₁'e paralel, delikleri sabitleyen bir yansıması her eğriyi kendine götürür.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card h3{font-size:19px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.mat{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}
+.mat td{padding:2px 6px;text-align:right}
+.scroll{overflow-x:auto}
+</style>
+<section class="part" id="compute">
+ <h2 data-i="cH">2 · Hesapla</h2>
+ <p class="q" data-i="cQ">Bu nesnenin değişmezleri neler? Aşağıdaki her sayı bu sayfada, tarayıcıda, kelimeden yeniden hesaplanıyor; laboratuvarın hesap çekirdeği (engine.js) kullanılıyor.</p>
+ <div class="row"><button class="pri" id="cGo" data-i="cGo">Yeniden hesapla</button><a id="toLab2" href="lab.html?e0=-2&amp;rs=2/3,2/3,2/3,2/3" data-i="cLab">Aynı manifoldu laboratuvarda aç →</a></div>
+ <div class="cg">
+  <div class="card"><h3 data-i="c1">Lefschetz dolgusu W</h3><div id="cW"></div></div>
+  <div class="card"><h3 data-i="c2">Hedef plumbing X</h3><div id="cX"></div></div>
+  <div class="card"><h3 data-i="c3">Kontakt yapı ξ_w</h3><div id="cXi"></div></div>
+  <div class="card"><h3 data-i="c4">Kesişim formu Q_W (9 × 9)</h3><div class="scroll" id="cG"></div></div>
+ </div>
+</section>
+
+<style>
+.vt{border-collapse:collapse;width:100%;font-size:14px}
+.vt th,.vt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.vt th{color:var(--mute);font-weight:500}
+.vt td:first-child{font-weight:600;white-space:nowrap}
+.lim{margin:14px 0 40px}
+.lim li{margin:6px 0;max-width:86ch}
+</style>
+<section class="part" id="verify">
+ <h2 data-i="vH">3 · Doğrula</h2>
+ <p class="q" data-i="vQ">Bu sonucun doğru olduğunu nasıl biliyorum? Her iddia, onu destekleyen kontrolle ve bu kontrolün sınırıyla birlikte.</p>
+ <div class="scroll"><table class="vt" id="vt"></table></div>
+ <p class="hint"><a href="genus1/certificates.json">genus1/certificates.json</a> · <a href="genus1/README.md">genus1/README.md</a></p>
+ <h3 style="margin-top:22px" data-i="vL">Kanıtlanmayan ve sınırlar</h3>
+ <ul class="lim" id="lim"></ul>
+</section>
+</main>
+
+<script src="engine.js"></script>
+<script>
+{
+const O = window.OBL, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const WORD = ['a0', 'a0', 'a1', 'a1', 'b1', 'b1', 'b1', 'a0', 'a1', 'b1', 'b1', 'b1'];
+const SUB = { a0: 'a₀', a1: 'a₁', b1: 'b₁' };
+const CERT = { isosig: 'kLLPwzQkaceedgiihjjjkxkjxkknan', target: 'SFS [S2: (3,1) (3,1) (3,1) (3,-5)]', snappy: '3.3.2', regina: '7.4', slopes: '(1, 0), (1, 2)', words: 21 };
+const T = {
+ tr: {
+  cbT: 'Sertifika', xProof: 'Matematiksel kanıtı göster', xMat: 'Kesişim matrisini göster', xTri: 'Regina üçgenlemesini indir', xVer: 'Manifold teşhisini doğrula', xWords: 'Monodromi kelimelerini indir', xRep: 'Hesabı yeniden üret', close: 'Kapat', copy: 'Kopyala', down: 'İndir',
+  pf: [['Sayfa ve monodromi bir 3-manifold verir', 'Open book (S₁,₂, φ), φ = 12 pozitif Dehn twistin çarpımı (kelime ve eğrinin sınıfları yukarıda). Binding doldurma eğimleri (1, 0), (1, 2) zincir bağıntısıyla sertifikalı.', 'veriden doğrulanabilir'],
+   ['Manifold teşhisi', 'Regina: open book üçgenlemesi ile SFS [S2: (3,1) (3,1) (3,1) (3,−5)] yapısının yeniden üçgenlemeleri arasında ortak izomorfizma imzası (genus1/D_regina.txt). Bu yönlendirmesiz bir homeomorfizma sertifikasıdır.', 'yeniden üretilebilir (verify_example.py)'],
+   ['Yön', 'Lefschetz kafesi Q_W\'nin bağlama formu, M(−2; 1/3⁴) plumbing\'inin bağlama formunun negatifine izomorf, kendisine izomorf değil (sonlu grup üzerinde tam arama). Dolayısıyla M_w = −M(−2; 1/3⁴) = M(−2; (2/3)⁴).', 'veriden doğrulanabilir'],
+   ['Stein dolgu', 'Pozitif twistlerden oluşan bir monodromi, sayfası S₁,₂ olan bir Lefschetz fibrasyonu W verir; W, ξ_w\'nin Stein dolgusudur (Loi–Piergallini; Akbulut–Özbağcı).', 'teorem'],
+   ['Kesişim formu', 'H₂(W) = ker(∂: Z¹² → H₁(S₁,₂)), Q_W(x, y) = −Σ xᵢyᵢ + Σ_{i<j} xᵢ yⱼ ⟨cᵢ, cⱼ⟩. Atalet (1, 8, 0), karakteristik polinomdan tam olarak.', 'veriden doğrulanabilir (Hesapla bölümü)'],
+   ['Düzlemsel değil', 'Etnyre (2004): düzlemsel bir kontakt yapının her simplektik dolgusu negatif tanımlıdır. b₂⁺(W) = 1 > 0 ⇒ ξ_w düzlemsel değil.', 'teorem; varsayım veride'],
+   ['sg = 1', 'Sayfa genus 1 ⇒ sg ≤ 1; önceki adım ⇒ sg ≥ 1.', 'sonuç'],
+   ['c₁ ve d₃', 'Eğriler düz torusta düz çizgi ⇒ dönme sayıları 0 ⇒ c₁(W) = 0 ⇒ d₃(ξ_w) = (−3σ − 2χ)/4 = 1/4.', 'veriden doğrulanabilir']],
+  verT: 'Yalnız standart araçlarla (SnapPy, Regina, sympy) çalışan bağımsız betik: eğimleri bir bağıntıyla sınar, manifoldu Regina\'nın kendi Seifert yapısıyla karşılaştırır, kafesi kelimeden kurar, yönü ve d₃\'ü hesaplar.',
+  repT: 'Tarayıcıdaki Hesapla bölümü kafes hesabını yeniden yapar. Topolojik adımlar için:',
+  lang: 'English', title: 'Bir örnek, baştan sona', toLab: 'Araştırma laboratuvarı', lead: 'Aynı matematiksel nesne üç bölümde: nasıl göründüğü, değişmezlerinin ne olduğu ve bu sonuçların neden doğru olduğu.',
+  oM: 'Manifold', oP: 'Sayfa', oPv: 'genus 1, iki sınır', oW: 'Monodromi (12 pozitif twist)', oX: 'Kontakt yapı', oXv: 'sg = 1, binding ≤ 2', tE: 'Keşfet', tC: 'Hesapla', tV: 'Doğrula',
+  eH: '1 · Keşfet', eQ: 'Bu nesne nasıl görünüyor? Sayfa, karşılıklı kenarları özdeşlenmiş bir kare (düz torus) ve iki delik. Üç eğri düz kapalı jeodezik: yatay a₀ ve a₁ delikleri birbirinden ayırıyor, dikey b₁ ikisini birer kez kesiyor.',
+  eW: 'Monodromiyi adım adım uygula', bReset: 'Başa', bAll: 'φ\'nin tamamı', eA: 'Yay',
+  eAh: 'α₁ ve α₃ iki deliği birleştiriyor (a₀\'ı ve a₁\'i kesiyor), α₂ h₁\'den çıkıp torusu yatay dolanıyor (b₁\'i kesiyor). Üçü birlikte sayfayı bir diske keser; bu yüzden φ, bu üç yayın görüntüleriyle belirlenir.',
+  eConv: 'Kural: kelime soldan sağa uygulanır, φ = t_{c₁₂} ∘ ⋯ ∘ t_{c₁}. Pozitif twist, eğriyi kesen bir yolu sağa çeker. Ters okuma aynı yönlü manifoldu verir: sayfanın b₁\'e paralel, delikleri sabitleyen bir yansıması her eğriyi kendine götürür.',
+  step: (k, c) => k === 0 ? 'Henüz twist uygulanmadı: α kendisi.' : `${k}. adım: t_${c} uygulandı. Gösterilen ${k} twistin bileşkesi altında α.`, stepAll: 'Monodrominin tamamı: φ(α). Bu resim izotopi sınıfının bir temsilcisi; çizim bir izotopi kararı değildir.',
+  cH: '2 · Hesapla', cQ: 'Bu nesnenin değişmezleri neler? Aşağıdaki her sayı bu sayfada, tarayıcıda, kelimeden yeniden hesaplanıyor; laboratuvarın hesap çekirdeği (engine.js) kullanılıyor.', cGo: 'Yeniden hesapla', cLab: 'Aynı manifoldu laboratuvarda aç →',
+  c1: 'Lefschetz dolgusu W', c2: 'Hedef plumbing X', c3: 'Kontakt yapı ξ_w', c4: 'Kesişim formu Q_W (9 × 9)',
+  kH: 'H₁(S₁,₂) tabanı', kCls: 'eğri sınıfları', kKer: 'H₂(W) = ker ∂', kInv: 'Smith çarpanları', kSig: '(b₂⁺, b₂⁻)', kChi: 'χ(W)', kPl: 'plumbing', kSame: 'H₁ ve imza karşılaştırması', kC1: 'c₁(W)', kD3: 'd₃(ξ_w)', kPlanar: 'düzlemsellik', kSg: 'support genus', kBn: 'binding sayısı',
+  c1v: '0: eğriler düz torusta düz çizgi, dönme sayıları sıfır', d3f: (s, c, d) => `(c₁² − 3σ − 2χ)/4 = (0 − 3·(${s}) − 2·${c})/4 = ${d}`, planarNo: 'değil: W Stein dolgu ve b₂⁺ = 1 (Etnyre)', sgv: '1 (sayfa genus 1)', bnv: '≤ 2',
+  same: 'aynı H₁, aynı (b₂⁺, b₂⁻): W ve X aynı sınırın iki dolgusu olabilir', diff: 'farklı', plv: 'merkez −2, dört bacak [−2, −2]; tüm ağırlıklar −2, tek Legendrian gerçekleme rot = 0',
+  plD3: (d) => `bu gerçeklemenin d₃\'ü: ${d} (c₁ = 0; X\'in σ ve χ değerleriyle)`,
+  vH: '3 · Doğrula', vQ: 'Bu sonucun doğru olduğunu nasıl biliyorum? Her iddia, onu destekleyen kontrolle ve bu kontrolün sınırıyla birlikte.', vL: 'Kanıtlanmayan ve sınırlar',
+  vHead: ['İddia', 'Kontrol', 'Durum'],
+  vRows: [
+   ['Açık kitabın manifoldu |M_w| ≅ |M(−2; 1/3⁴)|', `SnapPy/Twister mapping torusu, binding eğimleri ${'%S'}; Regina\'da sadeleştirilmiş üçgenlemenin izomorfizma imzası, hedefin Regina yapısınınkiyle aynı: %I. Hedef: %T.`, 'sertifika (çalışma ortamında)'],
+   ['Binding eğimleri doğru', '(a₀b₁)⁶ = ∂, zincir (a₀b₁a₁)⁴ = d₁d₂ ve yıldız (a₀a₁a₂b₁)³ = d₁d₂d₃ bağıntıları Euler −1, −2, −3 demetlerini veriyor (Borromean (0, 0, ±n) cerrahileriyle Regina sertifikası).', 'sertifika (çalışma ortamında)'],
+   ['Yön: M_w = −M(−2; 1/3⁴) = M(−2; (2/3)⁴)', 'Lefschetz kafesi Q_W\'nin bağlama formu, hedef plumbing\'inkinin negatifine izomorf ve kendisine izomorf değil (2- ve 3-primer kısımlar dahil, tam arama).', 'kesin hesap'],
+   ['H₁ = (Z/3)² ⊕ Z/6, (b₂⁺, b₂⁻) = (1, 8)', 'Bu sayfada yeniden hesaplanıyor (Hesapla bölümü): ker ∂ tabanı, Gram matrisi, Smith formu, özdeğer işaretleri.', 'tarayıcıda'],
+   ['ξ_w düzlemsel değil, sg(ξ_w) = 1', 'Pozitif twistlerin çarpımı ⇒ W Stein dolgu; b₂⁺(W) = 1 > 0 ⇒ Etnyre\'ye göre ξ_w düzlemsel olamaz; sayfa genus 1.', 'teorem + hesap'],
+   ['c₁(ξ_w) = 0, d₃(ξ_w) = 1/4', 'Eğriler düz torusta düz çizgi ⇒ dönme sayıları 0 ⇒ c₁(W) = 0; d₃ = (−3σ − 2χ)/4.', 'teorem + hesap'],
+   ['Aynı aileden toplam 21 kelime', 'k = 2, uzunluk 12 olan bütün pozitif kelimeler (döngüsel kaydırmaya kadar) tarandı; H₁ süzgeci, Turaev–Viro (r = 4, 6), bağlama formu ve Regina sertifikası. Tam liste paketteki genus1/certificates.json dosyasında.', 'sertifika (çalışma ortamında)']],
+  lim: ['ξ_w\'nin plumbing\'in tek Legendrian gerçeklemesiyle (EO ailesi) aynı yapı olduğu kanıtlanmadı: c₁ ve d₃ aynı, ama bunlar kontaktomorfizmayı belirlemez.',
+   'Arama yalnız Labruère–Paris eğrileri a₀, a₁, b₁ üzerindeki pozitif kelimeleri kapsıyor (k = 2 için uzunluk ≤ 12, k = 3 için ≤ 10). Bulunamayan bir sayfa, başka eğrilerle ya da daha uzun kelimelerle bir sayfanın olmadığını göstermez.',
+   'Regina ve SnapPy sertifikaları bu sayfada değil, çalışma ortamında üretildi (SnapPy %SN, Regina %RG). Yeniden üretmek için paketteki genus1/ betikleri kullanılabilir.',
+   'Keşfet bölümündeki çizim sayısal bir temsilci; twist bölgeleri ve örnekleme sonlu, resim bir izotopi kararı değildir.'] },
+ en: {
+  cbT: 'Certificate', xProof: 'View the mathematical proof', xMat: 'View the intersection matrix', xTri: 'Download the Regina triangulation', xVer: 'Verify the manifold identification', xWords: 'Download the monodromy words', xRep: 'Reproduce the computation', close: 'Close', copy: 'Copy', down: 'Download',
+  pf: [['A page and a monodromy give a 3-manifold', 'Open book (S₁,₂, φ), φ = a product of 12 positive Dehn twists (word and curve classes above). The binding filling slopes (1, 0), (1, 2) are certified by the chain relation.', 'checkable from the data'],
+   ['Identification of the manifold', 'Regina: a common isomorphism signature between retriangulations of the open book triangulation and of SFS [S2: (3,1) (3,1) (3,1) (3,−5)] (genus1/D_regina.txt). This certifies an unoriented homeomorphism.', 'reproducible (verify_example.py)'],
+   ['Orientation', 'The linking form of the Lefschetz lattice Q_W is isomorphic to the negative of the linking form of the M(−2; 1/3⁴) plumbing and not to it (exhaustive search on a finite group). Hence M_w = −M(−2; 1/3⁴) = M(−2; (2/3)⁴).', 'checkable from the data'],
+   ['Stein filling', 'A monodromy made of positive twists gives a Lefschetz fibration W with page S₁,₂; W is a Stein filling of ξ_w (Loi–Piergallini; Akbulut–Ozbagci).', 'theorem'],
+   ['Intersection form', 'H₂(W) = ker(∂: Z¹² → H₁(S₁,₂)), Q_W(x, y) = −Σ xᵢyᵢ + Σ_{i<j} xᵢ yⱼ ⟨cᵢ, cⱼ⟩. Inertia (1, 8, 0), exactly, from the characteristic polynomial.', 'checkable from the data (Compute section)'],
+   ['Not planar', 'Etnyre (2004): every symplectic filling of a planar contact structure is negative definite. b₂⁺(W) = 1 > 0 ⇒ ξ_w is not planar.', 'theorem; hypothesis in the data'],
+   ['sg = 1', 'The page has genus 1 ⇒ sg ≤ 1; the previous step ⇒ sg ≥ 1.', 'conclusion'],
+   ['c₁ and d₃', 'The curves are straight lines on the flat torus ⇒ rotation numbers 0 ⇒ c₁(W) = 0 ⇒ d₃(ξ_w) = (−3σ − 2χ)/4 = 1/4.', 'checkable from the data']],
+  verT: 'An independent script that runs on standard tools only (SnapPy, Regina, sympy): it tests the slopes with a relation, compares the manifold with Regina\'s own Seifert construction, builds the lattice from the word, and computes the orientation and d₃.',
+  repT: 'The Compute section in the browser redoes the lattice computation. For the topological steps:',
+  lang: 'Türkçe', title: 'One example, end to end', toLab: 'Research laboratory', lead: 'The same mathematical object in three sections: what it looks like, what its invariants are, and why these results are right.',
+  oM: 'Manifold', oP: 'Page', oPv: 'genus 1, two boundary components', oW: 'Monodromy (12 positive twists)', oX: 'Contact structure', oXv: 'sg = 1, binding ≤ 2', tE: 'Explore', tC: 'Compute', tV: 'Verify',
+  eH: '1 · Explore', eQ: 'What does this object look like? The page is a square with opposite sides identified (a flat torus) and two holes. The three curves are straight closed geodesics: the horizontal a₀ and a₁ separate the holes, the vertical b₁ meets each of them once.',
+  eW: 'Apply the monodromy step by step', bReset: 'Start', bAll: 'All of φ', eA: 'Arc',
+  eAh: 'α₁ and α₃ join the two holes (crossing a₀ and a₁), α₂ leaves h₁ and goes once around the torus horizontally (crossing b₁). Together they cut the page into a disk, so φ is determined by the images of these three arcs.',
+  eConv: 'Convention: the word is applied from left to right, φ = t_{c₁₂} ∘ ⋯ ∘ t_{c₁}. A positive twist pulls a crossing path to the right. Reading the word backwards gives the same oriented manifold: a reflection of the page parallel to b₁ that fixes the holes takes every curve to itself.',
+  step: (k, c) => k === 0 ? 'No twist applied yet: α itself.' : `Step ${k}: t_${c} applied. α under the composition of the first ${k} twists.`, stepAll: 'The whole monodromy: φ(α). The picture is one representative of the isotopy class; it is not an isotopy decision.',
+  cH: '2 · Compute', cQ: 'What are the invariants of this object? Every number below is recomputed in this page, in the browser, from the word, with the laboratory\'s computation core (engine.js).', cGo: 'Recompute', cLab: 'Open the same manifold in the laboratory →',
+  c1: 'Lefschetz filling W', c2: 'Target plumbing X', c3: 'Contact structure ξ_w', c4: 'Intersection form Q_W (9 × 9)',
+  kH: 'basis of H₁(S₁,₂)', kCls: 'curve classes', kKer: 'H₂(W) = ker ∂', kInv: 'Smith factors', kSig: '(b₂⁺, b₂⁻)', kChi: 'χ(W)', kPl: 'plumbing', kSame: 'H₁ and signature compared', kC1: 'c₁(W)', kD3: 'd₃(ξ_w)', kPlanar: 'planarity', kSg: 'support genus', kBn: 'binding number',
+  c1v: '0: the curves are straight lines on the flat torus, rotation numbers zero', d3f: (s, c, d) => `(c₁² − 3σ − 2χ)/4 = (0 − 3·(${s}) − 2·${c})/4 = ${d}`, planarNo: 'not planar: W is a Stein filling with b₂⁺ = 1 (Etnyre)', sgv: '1 (the page has genus 1)', bnv: '≤ 2',
+  same: 'same H₁, same (b₂⁺, b₂⁻): W and X can be two fillings of the same boundary', diff: 'different', plv: 'centre −2, four legs [−2, −2]; all weights −2, a single Legendrian realization rot = 0',
+  plD3: (d) => `d₃ of this realization: ${d} (c₁ = 0; with σ and χ of X)`,
+  vH: '3 · Verify', vQ: 'How do I know this result is right? Every claim with the check that supports it and the limits of that check.', vL: 'Not proved, and limits',
+  vHead: ['Claim', 'Check', 'Status'],
+  vRows: [
+   ['The manifold of the open book |M_w| ≅ |M(−2; 1/3⁴)|', `SnapPy/Twister mapping torus with binding slopes ${'%S'}; in Regina the isomorphism signature of the simplified triangulation equals that of Regina\'s construction of the target: %I. Target: %T.`, 'certificate (workspace)'],
+   ['The binding slopes are right', 'The relations (a₀b₁)⁶ = ∂, the chain (a₀b₁a₁)⁴ = d₁d₂ and the star (a₀a₁a₂b₁)³ = d₁d₂d₃ give the Euler −1, −2, −3 bundles (Regina certificate against Borromean (0, 0, ±n) surgeries).', 'certificate (workspace)'],
+   ['Orientation: M_w = −M(−2; 1/3⁴) = M(−2; (2/3)⁴)', 'The linking form of the Lefschetz lattice Q_W is isomorphic to the negative of the target plumbing\'s and not to itself (2- and 3-primary parts included, exhaustive search).', 'exact computation'],
+   ['H₁ = (Z/3)² ⊕ Z/6, (b₂⁺, b₂⁻) = (1, 8)', 'Recomputed on this page (Compute section): basis of ker ∂, Gram matrix, Smith form, eigenvalue signs.', 'in the browser'],
+   ['ξ_w is not planar, sg(ξ_w) = 1', 'A product of positive twists ⇒ W is a Stein filling; b₂⁺(W) = 1 > 0 ⇒ by Etnyre ξ_w cannot be planar; the page has genus 1.', 'theorem + computation'],
+   ['c₁(ξ_w) = 0, d₃(ξ_w) = 1/4', 'The curves are straight lines on the flat torus ⇒ rotation numbers 0 ⇒ c₁(W) = 0; d₃ = (−3σ − 2χ)/4.', 'theorem + computation'],
+   ['21 words of the same family in total', 'All positive words with k = 2 and length 12 (up to cyclic rotation) were scanned: H₁ filter, Turaev–Viro (r = 4, 6), linking form and Regina certificate. The full list is in genus1/certificates.json in the package.', 'certificate (workspace)']],
+  lim: ['That ξ_w is the same structure as the unique Legendrian realization of the plumbing (the EO family) is not proved: c₁ and d₃ agree, but they do not determine a contactomorphism.',
+   'The search covers only positive words in the Labruère–Paris curves a₀, a₁, b₁ (length ≤ 12 for k = 2, ≤ 10 for k = 3). A page that was not found does not show that no page with other curves or longer words exists.',
+   'The Regina and SnapPy certificates were produced in the workspace, not on this page (SnapPy %SN, Regina %RG). The genus1/ scripts in the package reproduce them.',
+   'The drawing in the Explore section is a numerical representative; twist regions and sampling are finite, so the picture is not an isotopy decision.'] }
+};
+let L = 'tr'; try { const s = localStorage.getItem('oblab-lang'); if (s === 'en' || s === 'tr') L = s; } catch (e) {}
+const t = (k, ...a) => { const v = T[L][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ---------- the page: flat torus [-1,1]^2 with sides identified, two holes ----------
+const CUR = { a0: { h: true, c: -0.5 }, a1: { h: true, c: 0.5 }, b1: { h: false, c: 0 } }, WD = 0.13;
+const HOLES = [[0.5, 0], [0.5, -0.92]], RH = 0.075;
+const wrap = v => { v = (v + 1) % 2; if (v < 0) v += 2; return v - 1; };
+const ramp = s => s * s * (3 - 2 * s);
+function twistPt(p, name) { // right-handed Dehn twist along a straight curve, supported in a collar of half-width WD
+  const c = CUR[name]; let [x, y] = p;
+  if (c.h) { let d = wrap(y - c.c); if (Math.abs(d) < WD) x = wrap(x + 2 * ramp((d + WD) / (2 * WD))); }
+  else { let d = wrap(x - c.c); if (Math.abs(d) < WD) y = wrap(y - 2 * ramp((d + WD) / (2 * WD))); }
+  return [x, y];
+}
+const tdist = (a, b) => Math.hypot(wrap(a[0] - b[0]), wrap(a[1] - b[1]));
+function image(pts, k) {
+  const f = p => { let q = p; for (let i = 0; i < k; i++) q = twistPt(q, WORD[i]); return q; };
+  const out = [];
+  const seg = (a, b, fa, fb, d) => { if (d > 16 || (tdist(fa, fb) < 0.006 && tdist(a, b) < WD / 3)) { out.push(fa); return; } const m = [wrap(a[0] + wrap(b[0] - a[0]) / 2), wrap(a[1] + wrap(b[1] - a[1]) / 2)], fm = f(m); seg(a, m, fa, fm, d + 1); seg(m, b, fm, fb, d + 1); };
+  for (let i = 0; i < pts.length - 1; i++) seg(pts[i], pts[i + 1], f(pts[i]), f(pts[i + 1]), 0);
+  out.push(f(pts[pts.length - 1])); return out;
+}
+const ARCS = {
+  arc1: [[0.5, -RH], [0.5, -0.92 + RH]],
+  arc2: [[0.5 - RH, 0], [0, 0], [-0.9999, 0], [0.9999, 0], [0.5 + RH, 0]],
+  arc3: [[0.5, RH], [0.5, 0.6], [0.5, 0.9999], [0.5, -0.9999], [0.5, -0.92 - RH]]
+};
+let arcKey = 'arc1', step = 0;
+const cv = $('pg');
+function css(v) { const d = document.createElement('span'); d.style.color = `var(${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }
+function draw() {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth; cv.width = cv.height = Math.round(w * dpr);
+  const ctx = cv.getContext('2d'), S = cv.width * 0.44, ox = cv.width / 2, oy = cv.height / 2, P = z => [ox + z[0] * S, oy - z[1] * S], lw = dpr;
+  const C = { ink: css('--ink'), bg: css('--bg'), acc: css('--acc'), mute: css('--mute'), a0: css('--a0'), a1: css('--a1'), b1: css('--b1'), line: css('--line') };
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = C.bg; ctx.fillRect(ox - S, oy - S, 2 * S, 2 * S);
+  // identified sides
+  ctx.lineWidth = 3 * lw; [['#2fa8a0', [[-1, -1], [-1, 1]]], ['#2fa8a0', [[1, -1], [1, 1]]], ['#c98a1e', [[-1, 1], [1, 1]]], ['#c98a1e', [[-1, -1], [1, -1]]]].forEach(([col, [a, b]]) => { ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); ctx.stroke(); });
+  // twist collars and curves
+  for (const [n, c] of Object.entries(CUR)) {
+    const col = C[n], cur = step > 0 && step <= WORD.length && WORD[step - 1] === n;
+    ctx.globalAlpha = cur ? 0.22 : 0.07; ctx.fillStyle = col;
+    if (c.h) { const [x0, y0] = P([-1, c.c + WD]); ctx.fillRect(x0, y0, 2 * S, 2 * WD * S); } else { const [x0, y0] = P([c.c - WD, 1]); ctx.fillRect(x0, y0, 2 * WD * S, 2 * S); }
+    ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = (cur ? 3 : 1.8) * lw; ctx.beginPath();
+    if (c.h) { ctx.moveTo(...P([-1, c.c])); ctx.lineTo(...P([1, c.c])); } else { ctx.moveTo(...P([c.c, -1])); ctx.lineTo(...P([c.c, 1])); } ctx.stroke();
+    ctx.fillStyle = col; ctx.font = `600 ${15 * dpr}px Inter, sans-serif`; const lp = c.h ? P([-0.93, c.c + 0.05]) : P([c.c + 0.03, 0.9]); ctx.fillText(SUB[n], ...lp);
+  }
+  HOLES.forEach((h, i) => { const [x, y] = P(h); ctx.fillStyle = C.line; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6 * lw; ctx.beginPath(); ctx.arc(x, y, RH * S, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.mute; ctx.font = `${13 * dpr}px Inter, sans-serif`; ctx.fillText('h' + (i + 1), x + RH * S + 4 * dpr, y - 4 * dpr); });
+  const poly = (pts, col, wdt, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wdt * lw; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((z, i) => { const [x, y] = P(z); if (i && (Math.abs(z[0] - pts[i - 1][0]) > 1 || Math.abs(z[1] - pts[i - 1][1]) > 1)) ctx.moveTo(x, y); else if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); };
+  const base = image(ARCS[arcKey], 0); poly(base, C.ink, 1.6, step ? [4 * lw, 4 * lw] : null);
+  if (step) poly(image(ARCS[arcKey], step), C.acc, 2.4);
+  // word chips and caption
+  $('word').innerHTML = WORD.map((c, i) => `<span class="${c} ${i < step ? 'done' : ''} ${i === step - 1 ? 'cur' : ''}">${SUB[c]}</span>`).join('');
+  $('stepTxt').textContent = step === WORD.length ? t('stepAll') : t('step', step, step ? SUB[WORD[step - 1]] : '');
+}
+$('b0').onclick = () => { step = 0; draw(); }; $('bm').onclick = () => { step = Math.max(0, step - 1); draw(); };
+$('bp').onclick = () => { step = Math.min(WORD.length, step + 1); draw(); }; $('bAll').onclick = () => { step = WORD.length; draw(); };
+['arc1', 'arc2', 'arc3'].forEach(k => $(k).onclick = () => { arcKey = k; draw(); });
+new ResizeObserver(draw).observe(cv);
+
+// ---------- compute: Lefschetz lattice from the word ----------
+const CLS = { a0: [1, 0, 0], b1: [0, 1, 0], a1: [1, 0, 1] };              // H1(S_{1,2}) basis: a0, b1, boundary class
+const ip = (u, v) => u[0] * v[1] - u[1] * v[0];                             // algebraic intersection (boundary class in the radical)
+function jacobiSigns(A) { const n = A.length, M = A.map(r => r.slice()); for (let sweep = 0; sweep < 100; sweep++) { let off = 0; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += M[p][q] * M[p][q]; if (off < 1e-20) break;
+  for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(M[p][q]) < 1e-15) continue; const th = (M[q][q] - M[p][p]) / (2 * M[p][q]), tt = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(tt * tt + 1), s = tt * c;
+   for (let k = 0; k < n; k++) { const a = M[k][p], b = M[k][q]; M[k][p] = c * a - s * b; M[k][q] = s * a + c * b; } for (let k = 0; k < n; k++) { const a = M[p][k], b = M[q][k]; M[p][k] = c * a - s * b; M[q][k] = s * a + c * b; } } }
+  const ev = M.map((r, i) => r[i]); return [ev.filter(x => x > 1e-9).length, ev.filter(x => x < -1e-9).length, ev.filter(x => Math.abs(x) <= 1e-9).length]; }
+const inv = d => { const v = d.map(Math.abs).filter(x => x !== 1); return v.length ? v.map(x => x === 0 ? 'Z' : 'Z/' + x).join(' ⊕ ') : '0'; };
+function compute() {
+  const m = WORD.length, C = WORD.map(w => CLS[w]);
+  const B = [0, 1, 2].map(r => C.map(c => c[r]));                           // boundary map Z^m -> H1(F)
+  const S = O.smith(B), rank = S.d.filter(x => x !== 0).length, ker = []; for (let j = rank; j < m; j++) ker.push(S.V.map(r => r[j]));
+  const form = (x, y) => { let v = 0; for (let i = 0; i < m; i++) { v -= x[i] * y[i]; for (let j = i + 1; j < m; j++) v += x[i] * y[j] * ip(C[i], C[j]); } return v; };
+  const G = ker.map(x => ker.map(y => form(x, y))), sym = G.every((r, i) => r.every((v, j) => v === G[j][i]));
+  const SG = O.smith(G.map(r => r.slice())), [bp, bm, b0] = jacobiSigns(G), chi = 1 + ker.length, sigma = bp - bm, d3 = O.frac(-3 * sigma - 2 * chi, 4);
+  const P = O.buildPlumbing(-2, ['2/3', '2/3', '2/3', '2/3'].map(O.parseFrac)), SX = O.smith(P.Q.map(r => r.slice())), [xp, xm] = jacobiSigns(P.Q);
+  const sameH = inv(SG.d) === inv(SX.d), sameSig = bp === xp && bm === xm;
+  const rep = O.analyse(-2, ['2/3', '2/3', '2/3', '2/3'].map(O.parseFrac), { budget: 1e5 }).sg;
+  $('cW').innerHTML = `<dl class="kv"><dt>${t('kH')}</dt><dd>a₀, b₁, ∂₁</dd><dt>${t('kCls')}</dt><dd>a₀ = (1,0,0), b₁ = (0,1,0), a₁ = (1,0,1)</dd><dt>${t('kKer')}</dt><dd>${ker.length} = 12 − ${rank}</dd>
+   <dt>${t('kInv')}</dt><dd>H₁(∂W) = ${inv(SG.d)}</dd><dt>${t('kSig')}</dt><dd>(${bp}, ${bm})${b0 ? ', b₂⁰ = ' + b0 : ''}</dd><dt>${t('kChi')}</dt><dd>${chi}</dd></dl>`;
+  const d3X = O.frac(-3 * (xp - xm) - 2 * (1 + P.n), 4);
+  $('cX').innerHTML = `<dl class="kv"><dt>${t('kPl')}</dt><dd>${esc(t('plv'))}</dd><dt>${t('kInv')}</dt><dd>H₁ = ${inv(SX.d)}</dd><dt>${t('kSig')}</dt><dd>(${xp}, ${xm})</dd>
+   <dt>${t('kSame')}</dt><dd class="${sameH && sameSig ? 'ok' : 'bad'}">${esc(sameH && sameSig ? t('same') : t('diff'))}</dd><dt>ξ_J (EO)</dt><dd>${rep && rep.J ? 'sg = ' + rep.J.lo + (rep.J.hi !== rep.J.lo ? '…' + rep.J.hi : '') : '—'}</dd></dl><p class="hint">${esc(t('plD3', O.fstr(d3X)))}</p>`;
+  $('cXi').innerHTML = `<dl class="kv"><dt>${t('kC1')}</dt><dd>${esc(t('c1v'))}</dd><dt>${t('kD3')}</dt><dd>${esc(t('d3f', sigma, chi, O.fstr(d3)))}</dd>
+   <dt>${t('kPlanar')}</dt><dd class="${bp > 0 ? 'bad' : ''}">${esc(bp > 0 ? t('planarNo') : '?')}</dd><dt>${t('kSg')}</dt><dd>${esc(t('sgv'))}</dd><dt>${t('kBn')}</dt><dd>${t('bnv')}</dd></dl>`;
+  lastG = G;
+  $('cG').innerHTML = `<table class="mat">${G.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table><p class="hint">${sym ? '✓ ' : '✗ '}Q_W = Q_Wᵀ</p>`;
+}
+$('cGo').onclick = compute;
+
+const dlg = $('dlg');
+function modal(title, html, text, file) {
+  dlg.innerHTML = `<div class="hrow"><h2 style="font-size:22px">${esc(title)}</h2><button id="mx">${esc(t('close'))}</button></div>${html}${text ? `<div class="row"><button id="mc">${esc(t('copy'))}</button><button class="pri" id="md">${esc(t('down'))}</button></div>` : ''}`;
+  dlg.querySelector('#mx').onclick = () => dlg.close();
+  if (text) { dlg.querySelector('#mc').onclick = () => navigator.clipboard && navigator.clipboard.writeText(text); dlg.querySelector('#md').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = file; document.body.appendChild(a); a.click(); a.remove(); }; }
+  dlg.showModal();
+}
+let lastG = null;
+$('xProof').onclick = () => modal(t('xProof'), t('pf').map((p, i) => `<div class="pstep"><h3>${i + 1}. ${esc(p[0])}</h3><p>${esc(p[1])}</p><p class="hint">${esc(p[2])}</p></div>`).join(''));
+$('xMat').onclick = () => { const G = lastG || []; modal(t('xMat'), `<div class="scroll"><table class="mat">${G.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint"><a href="genus1/certificates.json">genus1/certificates.json</a></p>`, G.map(r => r.join(',')).join('\n') + '\n', 'Q_W.csv'); };
+const VCMD = 'pip install snappy regina sympy\npython3 genus1/verify_example.py';
+$('xVer').onclick = () => modal(t('xVer'), `<p>${esc(t('verT'))}</p><pre>${esc(VCMD)}</pre><p><a href="genus1/verify_example.py">verify_example.py</a> · <a href="genus1/expected_output.txt">expected_output.txt</a> · <a href="genus1/D_regina.txt">D_regina.txt</a> · <a href="genus1/D.tri">D.tri</a></p>`, VCMD + '\n', 'verify.sh');
+$('xRep').onclick = () => modal(t('xRep'), `<p>${esc(t('repT'))}</p><pre>${esc(VCMD)}</pre><p><a href="genus1/README.md">genus1/README.md</a> · <a href="genus1/certificates.json">certificates.json</a> · <a href="genus1/words_D.txt">words_D.txt</a></p>`, VCMD + '\n', 'reproduce.sh');
+
+
+function verify() {
+  const fill = s => s.replace('%S', CERT.slopes).replace('%I', CERT.isosig).replace('%T', CERT.target).replace('%SN', CERT.snappy).replace('%RG', CERT.regina);
+  $('vt').innerHTML = `<thead><tr>${t('vHead').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t('vRows').map(r => `<tr><td>${esc(r[0])}</td><td>${esc(fill(r[1]))}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody>`;
+  $('lim').innerHTML = t('lim').map(x => `<li>${esc(fill(x))}</li>`).join('');
+}
+function apply() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[L][el.dataset.i]; if (typeof v === 'string') el.textContent = v; });
+  $('lang').textContent = t('lang'); draw(); compute(); verify();
+}
+$('lang').onclick = () => { L = L === 'tr' ? 'en' : 'tr'; try { localStorage.setItem('oblab-lang', L); } catch (e) {} apply(); };
+apply();
+}
+</script>
+</body>
+</html>
